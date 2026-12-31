@@ -30,6 +30,6 @@ export default function book({ $, ui, t, au, L, candle }) {
   const act = () => { au.boot(); if (mode === 'title') open(0); else if (mode === 'talk') (q.length ? show(q.shift()) : after()); else if (mode === 'fight') strike(); else location.reload(); };
   go.onclick = act; addEventListener('keydown', (e) => { if (!e.repeat && ['j', 'J', ' ', 'Enter'].includes(e.key) && document.activeElement !== go) { e.preventDefault(); act(); } });
   bk.style.backgroundImage = 'url(s/road.webp)'; foe.hidden = true; hero.style.left = '70%'; go.textContent = t('new');
-  el.append($(`<div class="tt"><h1><img src="logo.svg" alt="Doomtoll"></h1><p>${t('sub')}</p><p class="nt">${t('no3d')}</p></div>`)); go.focus();
+  el.append($(`<div class="tt"><h1><img src="title.webp" alt="Doomtoll"></h1><p>${t('sub')}</p><p class="nt">${t('no3d')}</p></div>`)); go.focus();
   let last = performance.now(); const loop = (n) => { requestAnimationFrame(loop); const d = Math.min(0.05, (n - last) / 1000); last = n; if (mode !== 'fight') return; r -= d / PAGES[page].sp; if (r < 0.12) miss(); aim.children[1].style.setProperty('--r', 96 * (0.05 + r * 2.8) + 'px'); aim.children[0].style.borderColor = Math.abs(r - AT) < WIN ? '#fff' : ''; }; requestAnimationFrame(loop);
 }

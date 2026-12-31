@@ -1,7 +1,7 @@
 // Cinco lugares. Cada uno define su cielo, su relieve, lo que se construye encima y los encuentros.
-import * as T from 'three'; import { V } from './gfx.js'; import { Build, seed, R, rr, ns, fbm, sst, mix, mt, cbox, lathe, tube, prop } from './build.js';
+import * as T from 'three'; import { V } from './gfx.js'; import { odd } from './odd.js'; import { Build, seed, R, rr, ns, fbm, sst, mix, mt, cbox, lathe, tube, prop } from './build.js';
 const pathD = (P) => (x, z) => { let b = 1e9, r = 0; for (let i = 0; i + 1 < P.length; i++) { const [ax, az, ar] = P[i], [bx, bz, br] = P[i + 1], dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz))), d = Math.hypot(x - ax - dx * t, z - az - dz * t) - (ar + (br - ar) * t); if (d < b) { b = d; r = d; } } return r; };
-const TEAL = [.25, 2.6, 2.9], MAG = [3.4, .35, 2.2], AMB = [4.6, 1.9, .45], VIO = [1.5, .5, 4.2], GRN = [.6, 3.4, .7], RED = [4.4, .5, .35], ROSE = [4.2, .9, 1.4], GOLD = [4.4, 2.6, .8];
+const TEAL = [.25, 2.6, 2.9], MAG = [3.7, .30, .42], AMB = [4.6, 1.9, .45], VIO = [.35, 1.5, 2.2], GRN = [.6, 3.4, .7], RED = [4.4, .5, .35], ROSE = [4.4, .8, .35], GOLD = [4.4, 2.6, .8];
 const skullPile = (b, S, x, z, n = 14, r = .9, y = b.gy(x, z)) => { for (let i = 0; i < n; i++) { const a = i * 2.4, q = r * Math.sqrt((i + .5) / n), h = (1 - q / r) * r * .8; b.put(S, mt(x + Math.sin(a) * q, y + h * rr(.75, 1) - .04, z + Math.cos(a) * q, rr(0, 6), rr(1.1, 1.5), rr(-.5, .5), rr(-.5, .5)), 8, [.55, .5, .42], { tints: { 8: [.56, .5, .42], 14: [.05, .05, .05] } }); } if (r > .7) b.sCyl(x, z, r * .7, y, y + r * .6); };
 const coffin = (b, L, x, y, z, r, up = 0) => b.put(L, mt(x, y, z, r, 1.35, up ? -.12 : -1.57), 4, [.5, .45, .42], { tints: { 4: [.5, .42, .40], 12: [.5, .5, .5], 2: [.4, .4, .5] } });
 const stoneT = { 2: [.46, .46, .54], 14: [.1, .1, .12], 20: [3.4, .9, .2] };
@@ -14,8 +14,8 @@ export const LEVELS = {
   // ------------------------------------------------------------------ playa
   shore: {
     song: 'shore', key: 52, next: 'wood', at: [0, 4, 0], step: 'sand', dust: [.10, .13, .16],
-    sun: [-.42, .40, -.62], sunC: [1.15, 1.7, 2.7], sky: [.10, .20, .42], gnd: [.05, .07, .13], fog: [.035, .13, .22], fogS: [.35, .5, .62], fogD: .0085, fogH: [0, .16], dens: .019, gel: [[.10, .9, 1.5], [1.5, .20, .75]], top: [.05, .12, .10], wet: .85, expo: 1.05, gr: [[.0, .015, .05], [.05, .02, .0]],
-    s: { s0: [.012, .035, .13], s1: [.04, .16, .34], s2: [.42, .20, .42], cC: [.03, .05, .14], cR: [.55, .55, .85], hC: [.05, .09, .20], moonR: .17, stars: 1, cov: .44, hills: .75 },
+    sun: [-.42, .40, -.62], sunC: [2.3, 2.1, 1.0], sky: [.07, .17, .17], gnd: [.12, .06, .02], fog: [.055, .115, .085], fogS: [.70, .55, .16], fogD: .0085, fogH: [0, .16], dens: .019, gel: [[.10, 1.0, .85], [1.7, .42, .06]], top: [.07, .11, .03], wet: .85, expo: 1.05, gr: [[.0, .022, .022], [.06, .035, .0]],
+    s: { s0: [.006, .030, .040], s1: [.055, .13, .09], s2: [.95, .52, .07], cC: [.012, .025, .028], cR: [.85, .66, .20], hC: [.02, .045, .04], moonC: [1.9, 1.65, .85], claw: .7, moonR: .24, stars: 1, cov: .44, hills: .75 },
     box: [-34, -3, -108, 30, 15, 16], minY: -.75, water: [-.22, [.01, .07, .08]],
     P: [[0, 5, 6], [0, -14, 7], [5, -30, 11], [-1, -50, 8], [-4, -68, 13], [0, -94, 6], [0, -104, 5]],
     make(L) { const d = pathD(L.P), px = (z) => { for (let i = 0; i + 1 < L.P.length; i++) { const a = L.P[i], b = L.P[i + 1]; if (z <= a[1] && z >= b[1]) return mix(a[0], b[0], (z - a[1]) / (b[1] - a[1])); } return 0; }; L.d = d; return (x, z) => { const k = d(x, z), side = x - px(z); let h = .30 + (fbm(x * .22, z * .22) - .5) * .7 + sst(-84, -96, z) * .6; if (k > 0) { if (side > 0 || z < -84) h += Math.min(11, Math.pow(k, 1.25) * 1.15) * (.75 + .6 * fbm(x * .16 + 4, z * .16)); else h -= Math.min(2.6, k * .26); } else if (side < -3) h -= sst(-3, -9, side) * .28; return h; }; },
@@ -39,8 +39,8 @@ export const LEVELS = {
   // ------------------------------------------------------------------ bosque
   wood: {
     song: 'wood', key: 49, next: 'crypt', at: [0, 3, 0], step: 'dirt', dust: [.12, .10, .13], boss: 'queen',
-    sun: [.42, .62, -.45], sunC: [.75, 1.0, 1.65], sky: [.13, .09, .30], gnd: [.09, .05, .10], fog: [.10, .045, .17], fogS: [.30, .24, .5], fogD: .013, fogH: [.4, .22], dens: .027, gel: [[.15, 1.3, .75], [1.6, .18, 1.1]], top: [.055, .115, .03], wet: .25, expo: 1.12, gr: [[.02, .0, .045], [.03, .03, .0]],
-    s: { s0: [.03, .015, .13], s1: [.16, .05, .32], s2: [.50, .12, .42], cC: [.05, .02, .13], cR: [.62, .42, .85], hC: [.07, .04, .16], moonR: .11, stars: .9, cov: .42, hills: 1.1 },
+    sun: [.42, .62, -.45], sunC: [1.3, 1.75, .75], sky: [.09, .13, .07], gnd: [.16, .035, .03], fog: [.055, .085, .035], fogS: [.42, .55, .14], fogD: .013, fogH: [.4, .22], dens: .027, gel: [[.35, 1.4, .30], [1.8, .10, .08]], top: [.075, .10, .015], wet: .35, expo: 1.12, gr: [[.012, .014, .0], [.045, .04, .0]],
+    s: { s0: [.018, .022, .008], s1: [.10, .15, .035], s2: [.62, .60, .10], cC: [.035, .010, .012], cR: [.70, .18, .10], hC: [.035, .045, .015], moonC: [1.5, 1.75, .85], claw: .9, moonR: .19, stars: .9, cov: .42, hills: 1.1 },
     box: [-32, -3, -124, 34, 15, 14], P: [[0, 4, 5], [-4, -14, 6], [6, -31, 11], [11, -48, 5], [0, -62, 11], [-4, -80, 4.5], [-4, -102, 16.5]],
     make(L) { const d = (L.d = pathD(L.P)); return (x, z) => { const k = d(x, z); let h = .2 + (fbm(x * .18, z * .18) - .5) * 1.5 * sst(-94, -80, z) + (fbm(x * .7, z * .7) - .5) * .25; if (k > 0) h += Math.min(9, Math.pow(k, 1.3) * .8) * (.6 + .8 * fbm(x * .14 + 9, z * .14)); return h; }; },
     mat: (L) => (x, z, y, n) => { const rk = sst(.80, .62, n + (fbm(x, z) - .5) * .14), k = L.d(x, z), pa = sst(-2.2, -4.2, k + (fbm(x * .8, z * .8) - .5) * 4); return rk > .02 ? [3, 2, rk, 1, [.46, .42, .50]] : [3, 1, pa * .9, 1 - pa, [.5, .46, .50]]; },
@@ -62,8 +62,8 @@ export const LEVELS = {
   // ------------------------------------------------------------------ osario
   crypt: {
     song: 'road', key: 54, next: 'kitchen', at: [0, 4, 0], step: 'stone', dust: [.14, .11, .09], boss: 'dirge',
-    sun: [-.45, .66, .35], sunC: [1.4, .95, 1.5], sky: [.13, .085, .17], gnd: [.10, .05, .05], fog: [.10, .035, .06], fogS: [.35, .14, .20], fogD: .009, fogH: [1, .13], dens: .018, gel: [[1.6, .55, .12], [.55, .22, 1.7]], top: [0, 0, 0], wet: .45, expo: 1.15, gr: [[.03, .0, .02], [.05, .025, .0]],
-    s: { s0: [.05, .012, .07], s1: [.26, .04, .10], s2: [.85, .22, .10], cC: [.07, .015, .05], cR: [.95, .35, .25], hC: [.08, .02, .05], moonR: .10, stars: .7, cov: .38, hills: .9 },
+    sun: [-.45, .66, .35], sunC: [2.2, 1.0, .5], sky: [.09, .10, .13], gnd: [.17, .05, .02], fog: [.10, .035, .02], fogS: [.55, .18, .06], fogD: .009, fogH: [1, .13], dens: .018, gel: [[1.8, .52, .08], [.12, .55, .75]], top: [0, 0, 0], wet: .45, expo: 1.15, gr: [[.03, .0, .02], [.05, .025, .0]],
+    s: { s0: [.05, .012, .008], s1: [.30, .05, .015], s2: [1.1, .36, .04], cC: [.03, .008, .008], cR: [1.0, .36, .10], hC: [.05, .012, .008], moonC: [2.0, .85, .40], claw: 1, moonR: .17, stars: .7, cov: .38, hills: .9 },
     box: [-26, -7, -124, 26, 19, 12],
     make(L) { return (x, z) => { if (z > -25) { if (Math.abs(x) < 3.1 || (z > -1 && Math.abs(x) < 9)) return 0; return -16; } if (z < -76 && Math.hypot(x, z + 98) < 21) return -1.8 - (Math.hypot(x, z + 98) < 15 ? 0 : 0); if (z < -70) return mix(0, -1.8, sst(-70.5, -75.5, z)); return 0; }; },
     mat: () => (x, z) => [1, 9, Math.abs(x) < 1.5 && z < -28 && z > -69 ? 1 : 0, 0, Math.abs(x) < 1.5 && z < -28 && z > -69 ? [.42, .30, .34] : [.5, .45, .47]], hole: (x, z) => z > -24.5 && !(Math.abs(x) < 3 || (z > -1.8 && Math.abs(x) < 9)), minY: -4, fall: -5, dn: 14,
@@ -87,7 +87,7 @@ export const LEVELS = {
   // ------------------------------------------------------------------ cocina
   kitchen: {
     song: 'kitchen', key: 48, next: 'belfry', at: [0, 4, 0], step: 'stone', dust: [.12, .10, .06], boss: 'ladle', inside: 1,
-    sun: [.3, .8, .5], sunC: [0, 0, 0], sky: [.20, .30, .17], gnd: [.26, .16, .08], fog: [.030, .040, .015], fogS: [0, 0, 0], fogD: .007, fogH: [0, .16], dens: .020, gel: [[.35, 1.5, .25], [1.7, .55, .12]], top: [0, 0, 0], wet: .8, expo: 1.45, gr: [[.0, .02, .0], [.05, .02, .0]],
+    sun: [.3, .8, .5], sunC: [0, 0, 0], sky: [.20, .30, .17], gnd: [.26, .16, .08], fog: [.030, .040, .015], fogS: [0, 0, 0], fogD: .007, fogH: [0, .16], dens: .020, gel: [[.35, 1.5, .25], [1.7, .55, .12]], top: [0, 0, 0], wet: .8, expo: 1.8, gr: [[.0, .02, .0], [.05, .02, .0]],
     s: { s0: [.005, .01, .005], s1: [.01, .02, .01], s2: [.02, .03, .01], cC: [0, 0, 0], cR: [0, 0, 0], hC: [0, 0, 0], moonR: .01, stars: 0, cov: 1, hills: 0 },
     box: [-24, -3, -112, 24, 17, 10],
     make(L) { return (x, z) => (z < -72 ? 0 : z < -66 ? mix(1.2, 0, sst(-66, -71, z)) : z < -28 ? 1.2 : z < -24 ? mix(0, 1.2, sst(-24, -28, z)) : 0); }, mat: () => (x, z) => [1, 3, sst(.55, .75, fbm(x * .3, z * .3)) * .6, 0, [.48, .44, .38]],
@@ -110,8 +110,8 @@ export const LEVELS = {
   // ------------------------------------------------------------------ campanario
   belfry: {
     song: 'belfry', key: 50, next: null, at: [0, 5, 0], step: 'stone', dust: [.13, .11, .18], boss: 'hush',
-    sun: [.62, .62, -.30], sunC: [1.5, 1.25, 2.2], sky: [.12, .11, .25], gnd: [.13, .07, .10], fog: [.045, .045, .16], fogS: [.30, .22, .55], fogD: .007, fogH: [2, .08], dens: .022, gel: [[.35, .45, 1.9], [1.8, .35, 1.0]], top: [0, 0, 0], wet: .95, expo: 1.12, gr: [[.01, .0, .05], [.05, .02, .02]], storm: 1,
-    s: { s0: [.02, .012, .10], s1: [.10, .05, .30], s2: [.75, .28, .42], cC: [.025, .018, .09], cR: [.60, .45, 1.0], hC: [.05, .03, .15], moonR: .15, stars: .5, cov: .36, hills: .5 },
+    sun: [.62, .62, -.30], sunC: [2.5, 1.9, 1.2], sky: [.17, .05, .04], gnd: [.05, .10, .11], fog: [.11, .022, .018], fogS: [.70, .22, .08], fogD: .007, fogH: [2, .08], dens: .022, gel: [[1.8, .16, .08], [.18, .85, .95]], top: [0, 0, 0], wet: .95, expo: 1.12, gr: [[.0, .014, .020], [.06, .03, .0]], storm: 1,
+    s: { s0: [.07, .006, .006], s1: [.38, .025, .015], s2: [1.25, .40, .06], cC: [.012, .006, .010], cR: [.85, .16, .06], hC: [.02, .006, .008], moonC: [2.1, 1.75, 1.1], claw: 1.2, moonR: .27, stars: .5, cov: .36, hills: .5 },
     box: [-24, -4, -128, 24, 24, 12],
     make(L) { return (x, z) => { if (z > -30) { const w = z > -2 ? 10 : 4.6; if (Math.abs(x) > w) return -22; return z > -4 ? 0 : z < -26 ? 6 : Math.floor(((-4 - z) / 22) * 24) * .25; } if (z > -84) return 6; if (z > -92) return Math.abs(x) < 3.6 ? 6 : -22; return Math.hypot(x, z + 107) < 17.4 ? 6 : -30; }; },
     mat: () => (x, z) => [z < -34 && z > -82 ? 1 : 1, 9, Math.abs(x) < 1.7 && z < -26 && z > -84 ? 1 : 0, 0, Math.abs(x) < 1.7 && z < -26 && z > -84 ? [.44, .28, .50] : [.46, .45, .58]], hole: (x, z) => (z > -30.5 ? Math.abs(x) > (z > -2.4 ? 9.4 : 4.4) : z < -83.5 && (z > -91 ? Math.abs(x) > 3.4 : Math.hypot(x, z + 107) > 16.8)), minY: -3, fall: -8, dn: 12,
@@ -130,5 +130,5 @@ export const LEVELS = {
 };
 const mix_ = (a, b, t) => a.map((v, i) => mix(v, b[i], t));
 export async function make(st, id, prog = () => {}) {
-  const L = LEVELS[id]; seed(id.length * 977 + 31); const names = ['gargo', 'mourner', 'skull', 'tree', 'tree2', 'shroom', 'shroomS', 'lid'], ps = await Promise.all(names.map(prop)), P = Object.fromEntries(names.map((n, i) => [n, ps[i]])); const b = new Build({ box: L.box, ground: L.make(L), hole: L.hole, minY: L.minY, dn: L.dn }); prog(.2); await new Promise((r) => setTimeout(r)); b.terrain({ mat: L.mat(L) }); prog(.35); await new Promise((r) => setTimeout(r)); await L.build(b, L, P); prog(.6); await new Promise((r) => setTimeout(r)); b.finish(st); prog(.9); return b;
+  const L = LEVELS[id]; seed(id.length * 977 + 31); const names = ['gargo', 'mourner', 'skull', 'tree', 'tree2', 'shroom', 'shroomS', 'lid'], ps = await Promise.all(names.map(prop)), P = Object.fromEntries(names.map((n, i) => [n, ps[i]])); const b = new Build({ box: L.box, ground: L.make(L), hole: L.hole, minY: L.minY, dn: L.dn }); prog(.2); await new Promise((r) => setTimeout(r)); b.terrain({ mat: L.mat(L) }); prog(.35); await new Promise((r) => setTimeout(r)); await L.build(b, L, P); odd(b, L, P, id); prog(.6); await new Promise((r) => setTimeout(r)); b.finish(st); prog(.9); return b;
 }
