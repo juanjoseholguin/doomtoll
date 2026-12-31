@@ -1,7 +1,7 @@
-# Tráiler: pinturas con cámara, rótulos de metal y partida real. python tools/trailer.py
+# Tráiler: escenas pintadas con cámara, rótulos de hueso y partida real. python tools/trailer.py
 import cv2,numpy as np,glob,subprocess,sys,imageio_ffmpeg as ff
 W,H=1280,720;B=72;C='avances/caso2/';rng=np.random.default_rng(2)
-K={k:cv2.imread(C+f'key{k}.jpg') for k in(1,2,3)};N={i:cv2.imread(C+f'n/{i}.png',-1) for i in range(8)};N['t']=cv2.imread(C+'title.png',-1)
+K={k:cv2.imread(C+f) for k,f in((1,'key1.jpg'),(2,'poster-art.jpg'),(3,'v_queen.jpg'),(4,'v_dirge.jpg'),(5,'v_ladle.jpg'))};N={i:cv2.imread(C+f'n/{i}.png',-1) for i in range(8)};N['t']=cv2.imread(C+'title.png',-1)
 F={k:sorted(glob.glob(f'avances/film2/{k}/*.jpg')) for k in range(1,7)};G=[cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype('f4'),(0,0),.8)*5 for _ in range(4)]
 yy,xx=np.mgrid[:H,:W].astype('f4');VG=1-.55*np.clip((((xx-W/2)/(W*.62))**2+((yy-H/2)/(H*.66))**2)-.35,0,1)[...,None]
 ez=lambda u:u*u*(3-2*u)
@@ -16,37 +16,35 @@ def put(f,im,cx,cy,w,a=1,sw=None,zoom=1):
   if sw is not None:
     g=np.arange(t.shape[1])[None]+np.arange(t.shape[0])[:,None]*.6;s=np.exp(-((g-sw*(w+400)+100)/46)**2)[...,None];c=c+s*np.array([150,220,255])
   sh=cv2.GaussianBlur(al,(0,0),14);R=f[Y0:Y1,X0:X1];R*=1-(sh[...,None]*.75);R[:]=R*(1-al)+c*al
-def rays(p):
-  a=np.arctan2(yy-H*.46,xx-W/2);r=np.hypot(xx-W/2,yy-H*.46)/700;v=(np.sin(a*22+p*.5)+np.sin(a*13-p*.7)*.7+np.sin(a*37+p)*.4).clip(0,2);return (v*np.exp(-r*2.2))[...,None]*np.array([20,86,170])
 def frame(n):
   b=n/B;u=lambda s,d:(b-s)/d;fl=0;sh=0
-  if b<2:f=cam(1,(.56,.18,.20),(.57,.25,.62),u(0,2))*min(1,b*1.6);[put(f,N[0],640,500,760,np.clip((b-.7)*4,0,1),u(.7,1)),put(f,N[1],640,610,600,np.clip((b-1.0)*4,0,1),u(1,1))] if b>.7 else 0
-  elif b<4:f=cam(1,(.30,.30,.42),(.42,.62,.62),u(2,2));fl=1-(b-2)*7;put(f,N[2],880,600,680,np.clip((b-2.8)*5,0,1),u(2.8,1)) if b>2.8 else 0
+  if b<2:f=cam(1,(.51,.36,.20),(.51,.33,.66),u(0,2))*min(1,b*1.6);[put(f,N[0],640,500,760,np.clip((b-.7)*4,0,1),u(.7,1)),put(f,N[1],640,610,600,np.clip((b-1.0)*4,0,1),u(1,1))] if b>.7 else 0
+  elif b<4:f=cam(1,(.42,.60,.26),(.47,.52,.72),u(2,2));fl=1-(b-2)*9;put(f,N[2],880,600,680,np.clip((b-2.8)*5,0,1),u(2.8,1)) if b>2.8 else 0
   elif b<5:f=film(1,150+n-4*B)
   elif b<5.5:f=film(1,222+n-5*B)
   elif b<6:f=film(2,95+n-int(5.5*B))
-  elif b<7:f=cam(3,(.80,.42,.62),(.76,.42,.44),u(6,1));put(f,N[3],640,600,820,1,u(6.1,.8),1+.25*max(0,1-(b-6)*9))
+  elif b<7:f=cam(3,(.5,.46,.95),(.5,.42,.62),u(6,1));put(f,N[3],640,600,820,1,u(6.1,.8),1+.25*max(0,1-(b-6)*9))
   elif b<8:f=film(2,225+n-7*B)
-  elif b<9:f=cam(3,(.20,.42,.62),(.25,.36,.42),u(8,1));put(f,N[4],640,600,640,1,u(8.1,.8),1+.25*max(0,1-(b-8)*9))
+  elif b<9:f=cam(4,(.5,.50,.95),(.5,.30,.58),u(8,1));put(f,N[4],640,600,640,1,u(8.1,.8),1+.25*max(0,1-(b-8)*9))
   elif b<10:f=film(3,185+n-9*B)
-  elif b<11:f=cam(3,(.50,.60,.62),(.50,.48,.40),u(10,1));put(f,N[5],640,610,960,1,u(10.1,.8),1+.25*max(0,1-(b-10)*9))
+  elif b<11:f=cam(5,(.5,.50,.95),(.5,.42,.60),u(10,1));put(f,N[5],640,610,960,1,u(10.1,.8),1+.25*max(0,1-(b-10)*9))
   elif b<12:f=film(4,97+n-11*B)
   elif b<13:q=(n-12*B)//9;k,i=((1,190),(3,112),(2,250),(4,143),(3,220),(1,240),(2,290),(5,150))[q];f=film(k,i+(n-12*B)%9);fl=.35-((n-12*B)%9)*.15
   elif b<15:
-    v=u(13,2);f=cam(2,(.5,.26,.95),(.5,.275,.44),v);g=f.mean(2,keepdims=True);f=(f*.35+g*.65)*np.array([1.05,.98,.92])*.72*min(1,(b-13)*2.5)*(.94+.06*np.sin(n*.9)*np.sin(n*.37))
+    v=u(13,2);f=cam(2,(.5,.30,.98),(.5,.40,.62),v);f=f*.95*min(1,(b-13)*2.5)*(.94+.06*np.sin(n*.9)*np.sin(n*.37))
     if b>13.9:put(f,N[6],640,600,620,np.clip((b-13.9)*1.6,0,1)*.92)
   elif b<16:f=film(5,97+n-15*B)
-  elif b<16.5:f=cam(2,(.5,.72,.80),(.5,.66,.34),u(16,.5));sh=8*u(16,.5)
-  elif b<18.2:f=film(6,20+n-int(16.5*B));fl=1.2-(b-16.5)*3;sh=max(0,26*(1-(b-16.5)*2))
+  elif b<16.5:f=cam(2,(.5,.64,.70),(.5,.645,.32),u(16,.5));sh=8*u(16,.5)
+  elif b<18.2:f=film(6,20+n-int(16.5*B));fl=1.2-(b-16.5)*8;sh=max(0,26*(1-(b-16.5)*2))
   elif b<19:f=film(6,150+int((n-18.2*B)*1));put(f,N[7],640,560,760,np.clip((b-18.25)*5,0,1),u(18.3,.7))
   else:
-    v=b-19;f=cam(1,(.55,.22,.8),(.55,.22,.62),v/3)*.13+rays(v*2);fl=.9-v*2.4;put(f,N['t'],640,330,1130,1,((v-.35)/1.1)%1.6,1+.5*max(0,1-v*6)**2);k=min(1,max(0,(v-.8)*3))
+    v=b-19;f=cam(1,(.51,.42,.98),(.51,.38,.84),v/3)*np.clip(.16+.5*((yy/H)<.0)+.34*np.exp(-((yy/H-.12)/.30)**2),0,1)[...,None];fl=.9-v*2.4;put(f,N['t'],640,330,1130,1,((v-.35)/1.1)%1.6,1+.5*max(0,1-v*6)**2);k=min(1,max(0,(v-.8)*3))
     if k>0:f[int(TX[1]):int(TX[1])+TT.shape[0],TX[0]:TX[0]+TT.shape[1]]+=TT.astype('f4')*k
     if v>2.2:f*=max(0,1-(v-2.2)/.8)
   if sh>.5:f=cv2.warpAffine(f.astype('f4'),np.array([[1.04,0,-W*.02+rng.normal(0,sh)],[0,1.04,-H*.02+rng.normal(0,sh)]],'f4'),(W,H))
-  if fl>0:f=f+np.array([110,205,255])*fl
-  lo=cv2.resize(np.clip(f-150,0,255).astype('f4'),(160,90),interpolation=cv2.INTER_AREA);lo=cv2.resize(cv2.GaussianBlur(lo,(0,0),5),(W,H));f=f+lo*np.array([.30,.42,.62]) # halo cálido de película
-  f[...,2]=np.roll(f[...,2],1,1);f[...,0]=np.roll(f[...,0],-1,1);f=f*VG+G[n%4][...,None]*.55;return np.clip(f,0,255).astype('u1')
+  if fl>0:f=f+np.array([215,120,105])*fl*.55
+  lo=cv2.resize(np.clip(f-150,0,255).astype('f4'),(160,90),interpolation=cv2.INTER_AREA);lo=cv2.resize(cv2.GaussianBlur(lo,(0,0),5),(W,H));f=f+lo*np.array([.50,.34,.46]) # halo cálido de película
+  f=f*1.0;f[...,2]=np.roll(f[...,2],1,1);f[...,0]=np.roll(f[...,0],-1,1);f=f*VG+G[n%4][...,None]*.55;return np.clip(f,0,255).astype('u1')
 TT=cv2.imread(C+'n/url.png');TX=((W-TT.shape[1])//2,560)
 if __name__=='__main__':
   if sys.argv[1:]==['v']:

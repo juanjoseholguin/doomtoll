@@ -4,7 +4,7 @@ A first-person dark fantasy action game that runs in the browser. King Hush stol
 
 **Play it:** https://doomtoll-game.vercel.app (no install, no account)
 
-![Title screen: Dagra on a sulphur shore, with hanged bells and plants that look back](docs/shore.jpg)
+![Key art: Dagra on a moonlit shore, with hanged bells and plants that look back](docs/shore.jpg)
 
 ## How it plays
 
@@ -24,7 +24,7 @@ Every hit rings, and every ring sends a wave of light through the scenery. Conse
 
 Gold flashes can be blocked, red ones cannot. The same list is inside the game, with an icon for each button.
 
-- Five places, each under its own sick sky: a sulphur shore, a bile-green wood of candle mushrooms, a rust crypt, a kitchen and a blood-red belfry
+- Five places, each under its own sick sky: an ultramarine shore, a wood of candle mushrooms, a crypt with a red horizon, a kitchen and a belfry under a galaxy
 - A moon with a sewn mouth, hanged bells, doors with teeth, and plants that look back
 - Six kinds of enemy and four bosses, each beaten with a different idea
 - Three spells, eight blessings, fifteen hidden bell tongues, three difficulty levels and an endless mode
@@ -34,7 +34,7 @@ Gold flashes can be blocked, red ones cannot. The same list is inside the game, 
 
 ## How it was made
 
-The look comes from the fantasy films and toy-box cartoons of the eighties: brushed skies in sulphur, rust and bile, bones the size of bridges, smoke, and creatures that look like someone is inside them.
+The look comes from the fantasy films and toy-box cartoons of the eighties: brushed night skies in ultramarine and violet, one fire at a time, bones the size of bridges, smoke, and creatures that look like someone is inside them.
 
 - **three.js with its own renderer.** Custom GLSL for materials, volumetric smoke, bloom and film grain.
 - **Baked light, live flame.** Lamps, windows and mushrooms are baked into a 3D texture when a place loads. Wick, the ring waves and every spark are lit live on top.

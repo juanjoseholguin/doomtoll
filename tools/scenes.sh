@@ -1,0 +1,3 @@
+# Escenas pintadas del caso (todas salen del motor del juego)
+SK="sky:{moonR:.30,moonC:[.75,.95,1.3],cov:.60,stars:1.5,spir:[.62,.62,-.62,.9]}"
+timeout 80 node tools/still.mjs 2400 1800 avances/v3/k1.jpg "await go('shore');const g=__g;const X=-1.2,Z=-3;at(X,Z);const y=g.b.floor(X,Z,99);const w=hero(X,y,Z,Math.PI);shot({cam:[-.4,y+.9,Z+7.2],p:.20,fov:62,sun:[.02,.36,-1],$SK,lamp:[w.x,w.y+.5,w.z],lampR:10,expo:1})" avances/v3/k3.jpg "await go('wood');const g=__g;const [a,b]=g.L.at;const z=b-10;at(a,z);const y=g.b.floor(a,z,99);[g.hero.rig.mesh,g.hero.toll.mesh,g.hero.wick.mesh].forEach(m=>m.visible=false);shot({cam:[a+1,y+1.2,z+8],p:.24,fov:74,sun:[.02,.62,-1],sky:{moonR:.40,moonC:[.75,.95,1.3],cov:.55,stars:1.4,spir:[-.7,.8,-.5,.8]},expo:1})"
