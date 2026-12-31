@@ -28,7 +28,7 @@ if __name__=='__main__':
         f=G(cv2.resize(R.normal(0,1,(H//90,W//320)).astype('f4'),(W,H),interpolation=2),3);B+=(np.exp(-((Y-by)/(H*.075))**2)*np.clip(.55+f*.7,0,1.5)*.5*mist)[...,None]*np.array([.62,.20,.06])
       cv2.imwrite(D+out,(finish(B,.45)*255).astype('u1'),[1,93])
     mk('key3.jpg',(.18,0,.66),[('queen',1200,1010,900)],'v_queen.jpg');mk('key1.jpg',(.25,.0,.55),[('dirge',1200,1330,1240)],'v_dirge.jpg');mk('key3.jpg',(0,.18,.70),[('ladle',1220,1330,1200)],'v_ladle.jpg')
-    mk('key3.jpg',(.02,0,.96),[('queen',2010,860,760),('dirge',700,1400,1230),('ladle',1370,1430,1130)],'v_all.jpg',2740,1542);sys.exit()
+    mk('key3.jpg',(.02,0,.96),[('queen',1960,800,660),('dirge',765,1390,1130),('ladle',1370,1430,1080)],'v_all.jpg',2740,1542);sys.exit()
   if a[1]=='cast':
     os.makedirs('avances/caso2/c2',exist_ok=True)
     for f in os.listdir('avances/caso2/c'):
