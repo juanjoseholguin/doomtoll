@@ -1,7 +1,8 @@
 # Tráiler: escenas pintadas con cámara, rótulos de hueso y partida real. python tools/trailer.py
 import cv2,numpy as np,glob,subprocess,sys,imageio_ffmpeg as ff
 W,H=1280,720;B=72;C='avances/caso2/';rng=np.random.default_rng(2)
-K={k:cv2.imread(C+f) for k,f in((1,'key1.jpg'),(2,'poster-art.jpg'),(3,'v_queen.jpg'),(4,'v_dirge.jpg'),(5,'v_ladle.jpg'))};N={i:cv2.imread(C+f'n/{i}.png',-1) for i in range(8)};N['t']=cv2.imread(C+'title.png',-1)
+E='avances/caso3/t/'
+K={k:cv2.imread(E+f) for k,f in((1,'key1.jpg'),(2,'poster-art.jpg'),(3,'v_queen.jpg'),(4,'v_dirge.jpg'),(5,'v_ladle.jpg'))};N={i:cv2.imread(E+f'n/{i}.png',-1) for i in range(8)};N['t']=cv2.imread(E+'title.png',-1)
 F={k:sorted(glob.glob(f'avances/film2/{k}/*.jpg')) for k in range(1,7)};G=[cv2.GaussianBlur(rng.normal(0,1,(H,W)).astype('f4'),(0,0),.8)*5 for _ in range(4)]
 yy,xx=np.mgrid[:H,:W].astype('f4');VG=1-.55*np.clip((((xx-W/2)/(W*.62))**2+((yy-H/2)/(H*.66))**2)-.35,0,1)[...,None]
 ez=lambda u:u*u*(3-2*u)

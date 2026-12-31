@@ -1,5 +1,5 @@
 import sys,cv2,numpy as np,os
-D='avances/caso2/c/'
+D=os.environ.get('OUT','avances/caso2/c')+'/'
 for n in sys.argv[1:]:
   a=cv2.imread(D+n+'_a.png').astype(np.float32);m=cv2.imread(D+n+'_m.png',0).astype(np.float32)/255;H,W=m.shape;yy,xx=np.mgrid[0:H,0:W];vg=1-(((xx+.5)/W-.5)**2+((yy+.5)/H-.5)**2)*.72;m/=vg;a/=vg[...,None];m/=np.percentile(m[m>.5],50)
   m=np.clip((m-.90)/.07,0,1);cs,_h=cv2.findContours((m>.5).astype(np.uint8),cv2.RETR_CCOMP,cv2.CHAIN_APPROX_NONE);[cv2.drawContours(m,[q],-1,1.0,-1) for q,hh in zip(cs,_h[0] if _h is not None else []) if hh[3]>=0 and cv2.contourArea(q)<900];k=(m>.5).astype(np.uint8);c,l,s,_=cv2.connectedComponentsWithStats(k);
