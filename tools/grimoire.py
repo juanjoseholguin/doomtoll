@@ -99,8 +99,8 @@ P,p=pic('hero',360,1430,680,760,t='b');s+=p+line(P,K,6)+teeth(grow(360,1430,680,
 c3=f'<img src="img/raw_dirge.png" style="left:110px;top:520px;height:560px">'
 sec(2900,B,s,tx(100,230,1200,'Carved, not drawn','u','font-size:140px')+c3+fig('dirge',500,520,h=560,t='w')+fig('dirge',890,520,h=560,t='b')+
  tx(110,1100,360,'Sculpted in code','p c','font-size:40px;width:330px')+tx(490,1100,360,'Cut like a woodblock','p c','font-size:40px;width:340px')+tx(890,1100,360,'Inked','p c','font-size:40px;width:330px')+
- tx(150,2330,1100,'Every engraving here starts as a model from the game. A program I wrote follows its shadows and cuts the lines. No generated images.','f c',f'font-size:38px;line-height:1.32;color:{B}')+
- tx(150,2520,1100,'World, characters, code and music by Juan José Holguín','p c',f'font-size:46px;color:{Y}')+
+ tx(150,2330,1100,'Every engraving here starts as a model from the game. A program follows its shadows and cuts the lines.','f c',f'font-size:38px;line-height:1.32;color:{B}')+
+ tx(150,2490,1100,'World, characters, code and music by Juan José Holguín,<br>made with the help of artificial intelligence','p c',f'font-size:46px;line-height:1.3;color:{Y}')+
  tx(100,2650,1200,'Try the demo: https://doomtoll-game.vercel.app<br>Code: https://github.com/juanjoseholguin/doomtoll','p c',f'font-size:50px;line-height:1.4;color:{B}'))
 css+=f'''*{{box-sizing:border-box;margin:0}}body{{width:1400px;color:{K}}}section{{position:relative;width:1400px;overflow:hidden}}section>*{{position:absolute}}.bg{{left:0;top:0}}.t{{z-index:4}}.u{{font-family:U;font-weight:700}}.p{{font-family:P}}.f{{font-family:F}}.c{{text-align:center}}.l{{font:32px/1.25 F;color:{B}}}.l b{{display:block;font:46px/1.05 P;color:#ffab46;margin-bottom:10px}}'''
 open(O+'caso.html','w',encoding='utf8').write(f'<!doctype html><meta charset=utf8><style>{css}</style><body>'+''.join(S));print(len(S))
