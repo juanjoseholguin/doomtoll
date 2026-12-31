@@ -51,3 +51,5 @@ python tools/sculpt.py && node tools/slim.mjs
 Played from start to end by an automated player and checked on desktop and emulated phone sizes. It has not been tested with players or on a physical phone yet.
 
 Designed and built by [Juan José Holguín](https://holguin.vercel.app). World, characters, name and music are original. Made with the help of AI tools. Typeface: Grenze, by Omnibus-Type (SIL Open Font License).
+
+Case study: https://www.behance.net/gallery/260730263/Doomtoll-Dark-Fantasy-Action-Game

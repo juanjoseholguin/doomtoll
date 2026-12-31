@@ -1,0 +1,1 @@
+await go('kitchen');run(3.4,()=>g.hero.inv=1);g.hero.pos.set(1.4,0,1.4);g.hero.yaw=2.7;g.st.maxH=1600;g.st.scale=1;g.st.W=0;g.st.resize(innerWidth,innerHeight);run(1.6,()=>{g.hero.inv=1});document.querySelector('.name').hidden=true;
