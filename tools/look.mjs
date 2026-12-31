@@ -1,0 +1,3 @@
+// node tools/look.mjs <salida.jpg> <ancho> <alto> "<js que usa L y shot()>"
+import { open, wait } from './cdp.mjs'; import fs from 'node:fs'; const [, , out, w, h, js] = process.argv; const b = await open('http://localhost:5317/tools/look.html', { port: 9372, w: +w, h: +h }); for (let i = 0; i < 80 && !(await b.ev('!!window.LK')); i++) await wait(400); let n = 0;
+for (const s of js.split('||')) { const r = await b.ev(`(async()=>{const L=window.LK;${s}})()`); if (r !== undefined) console.log(JSON.stringify(r)); if (/view|SHOT/.test(s)) fs.writeFileSync(out.replace('.jpg', `_${n++}.jpg`), await b.shot()); } const e = b.logs.filter((x) => !/vite/i.test(x)); if (e.length) console.log(e.slice(0, 6).join('\n').slice(0, 3000)); await b.close();

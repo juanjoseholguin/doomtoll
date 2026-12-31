@@ -282,5 +282,207 @@ def props():
     c=Clay();c.J['r']=A(0,0,0);c.cap('r',LE,(0,-.42,0),(0,.35,0),.026,.034,.01)
     for i in range(12):a=i*2.4;c.ell('r',CB,(.07*np.sin(a),.42+.06*np.cos(i*1.7),.07*np.cos(a)),(.09,.10,.09),.03)
     c.tor('r',LE,(0,.33,0),.05,.018,None,.01);c.save('club',[(.0115,lambda r:1)],['r'],[-1])
-F=dict(dagra=dagra,wick=wick,snuffer=snuffer,muffler=muffler,ladle=ladle,hush=hush,props=props)
+# ---- versión en primera persona: villanos nuevos, brazos y piezas del mundo ----
+def needler():
+    c=Clay();J=human(c,1.18,.15,.18,.26,.13,.15,.42,.42,.07,.56,.54,.35);p=lambda b,x,y,z:J[b]+A(x,y,z);m=SK
+    c.rev('hips',CA,(0,0,0),lambda y:.10+.30*np.clip((1.15-y)/1.1,0,1)**1.8,.05,1.30,.04,.8,0,.045,11);c.rev('spine',LE,(0,0,0),lambda y:.105+.05*abs(y-1.42)*2,1.2,1.62,.02,.75)
+    c.ell('chest',CA,p('chest',0,.10,-.02),(.17,.16,.12),.05)
+    for i in range(6):c.tor('spine',CB,(0,1.24+i*.055,0),.118+.01*abs(i-3),.007,(.1*(-1)**i,0,.12*(-1)**i),.004)
+    for i in range(20):
+        a=i/20*6.283;c.cap('chest',CB,p('chest',.10*np.sin(a),.25,.08*np.cos(a)-.01),p('chest',.27*np.sin(a),.20+.05*np.cos(i*3.),.22*np.cos(a)-.02),.018,.030,.012)
+    def L():
+        c.cap('sL',CA,J['sL'],J['eL'],.055,.04,.05);c.ell('sL',CA,J['sL'],(.10,.10,.09),.04);c.cap('eL',m,J['eL'],J['hL'],.026,.021,.01);c.cap('eL',LE,J['eL']+(J['hL']-J['eL'])*.4,J['hL'],.036,.030,.01)
+        h=J['hL'];d=(J['hL']-J['eL'])/.42
+        for i in range(4):z=.034-i*.023;a=h+d*.04+A(0,0,z);b=a+d*.10+A(.02,0,z*.8);e=b+d*.10+A(-.045,0,0);c.cap('hL',m,a,b,.012,.010,.006);c.ell('hL',m,b,(.013,.013,.013),.004);c.cap('hL',IR,b,e,.008,.002,.003)
+        c.ell('hL',m,h+d*.03,(.026,.036,.034),.02);c.cap('kL',LE,J['kL'],J['fL'],.035,.03,.02);c.cap('fL',LE,p('fL',0,-.03,0),p('fL',0,-.06,.24),.04,.012,.02)
+    c.lr(L);h=J['head'];q=lambda x,y,z:h+A(x,y,z);c.cap('neck',m,p('neck',0,-.05,0),p('neck',0,.13,.01),.04,.036,.02)
+    # cabeza de alfiletero con cara de porcelana rota
+    c.ell('head',PT,q(0,.15,-.03),(.175,.165,.165),.02)
+    for i in range(6):a=i/6*3.1416;c.tor('head',CB,q(0,.15,-.03),.170,.010,(1.57,a,0),.006)
+    c.ell('head',TE,q(0,.085,.085),(.098,.125,.075),.004);c.cap('head',TE,q(0,.10,.15),q(0,.055,.178),.014,.016,.012);c.ell('head',DK,q(0,-.002,.146),(.026,.006,.02),.003)
+    for i in range(5):x=(i-2)*.013;c.cap('head',CB,q(x,.012,.151),q(x+.004,-.016,.146),.0035,.0035,.001)
+    c.lr(lambda:(c.ell('head',DK,q(.038,.098,.147),(.022,.016,.014),.004),c.ell('head',EM,q(.038,.098,.156),(.008,.010,.006),.001),c.cap('head',m,q(.045,.075,.150),q(.052,.03,.142),.004,.003,.002)))
+    for i in range(24):
+        th=i*2.4;ph=.15+1.15*((i*.618)%1);d=A(np.sin(ph)*np.sin(th),np.cos(ph),np.sin(ph)*np.cos(th)-.25);d/=np.linalg.norm(d);a=q(0,.15,-.03)+d*.15;e=a+d*(.16+.14*((i*.37)%1));c.cap('head',IR,a,e,.0055,.004,.001);c.ell('head',EM if i%3==0 else BR,e,(.017,.017,.017),.002)
+    c.save('needler',[(.0135,lambda r:r.b!='head'),(.0092,lambda r:r.b=='head')],sig=.04)
+def pall():
+    c=Clay();J=human(c,.98,.18,.24,.38,.08,.40,.36,.36,.19,.46,.42,.5);p=lambda b,x,y,z:J[b]+A(x,y,z)
+    c.ell('hips',IR,p('hips',0,0,0),(.30,.18,.24),.03);c.ell('spine',CA,p('spine',0,.05,0),(.30,.22,.24),.05);c.ell('chest',IR,p('chest',0,.12,.01),(.42,.32,.30),.02);c.cap('chest',BR,p('chest',0,.40,.25),p('chest',0,-.18,.29),.03,.03,.01)
+    for i in range(4):c.tor('spine',IR,p('spine',0,-.12+i*.085,0),.285+.012*i,.032,None,.01)
+    def L():
+        c.ell('sL',IR,J['sL']+A(.05,.06,0),(.21,.17,.21),.01,(0,0,-.4));c.ell('sL',IR,J['sL']+A(.09,-.04,0),(.18,.12,.18),.01,(0,0,-.5));c.tor('sL',BR,J['sL']+A(.06,.04,0),.20,.018,(0,0,-.45),.006)
+        for i in range(3):z=(i-1)*.11;c.cap('sL',IR,J['sL']+A(.10,.18,z),J['sL']+A(.17,.36,z*1.4),.03,.004,.012)
+        c.cap('sL',CA,J['sL'],J['eL'],.12,.10,.03);c.cap('eL',IR,J['eL'],J['hL'],.105,.085,.012);c.ell('eL',BR,J['eL'],(.115,.11,.115),.01);fist(c,1.75,IR)
+        c.cap('tL',IR,J['tL'],J['kL'],.155,.125,.03);c.ell('kL',BR,p('kL',0,0,.05),(.115,.12,.10),.012);c.cap('kL',IR,J['kL'],J['fL'],.125,.11,.02);c.cap('fL',IR,p('fL',0,-.04,-.05),p('fL',.02,-.06,.20),.095,.075,.02)
+        c.box('tL',IR,p('hips',.17,-.18,.18),(.12,.17,.03),.02,(-.25,.3,0),.01);c.box('tL',CA,p('hips',.10,-.30,-.17),(.15,.32,.03),.02,(.15,-.1,0),.03)
+    c.lr(L);h=J['head'];q=lambda x,y,z:h+A(x,y,z)
+    c.rev('head',IR,h,lambda y:.165+.02*np.cos(y*9)-.05*np.clip((y-.2)/.2,0,1)**2,-.10,.36,.01,1.05);c.ell('head',IR,q(0,.36,0),(.125,.06,.13),.03);c.box('head',DK,q(0,.13,.165),(.12,.014,.05),.006,None,.002);c.box('head',BR,q(0,.10,.178),(.016,.20,.02),.008,None,.004);c.lr(lambda:c.ell('head',EM,q(.055,.13,.170),(.02,.010,.02),.002))
+    for i in range(10):x=(i%5-2)*.03;c.ell('head',DK,q(x+(.05 if x>0 else -.05),.03-.045*(i//5),.172),(.008,.012,.03),.001)
+    c.tor('head',BR,q(0,-.08,0),.185,.02,None,.008);c.tor('head',BR,q(0,.27,0),.155,.012,None,.005)
+    for i in range(5):a=(i-2)*.5;c.cap('head',WX,q(.09*np.sin(a),.38,.05*np.cos(a)),q(.09*np.sin(a),.47+.05*(i%2),.05*np.cos(a)),.022,.017,.012);c.ell('head',EM,q(.09*np.sin(a),.50+.05*(i%2),.05*np.cos(a)),(.010,.022,.010),.002)
+    c.save('pall',[(.0185,lambda r:r.b not in('head',)),(.012,lambda r:r.b=='head')],sig=.05)
+def tallow():
+    c=Clay();J=human(c,.74,.14,.18,.27,.07,.20,.33,.36,.11,.35,.32,.35);p=lambda b,x,y,z:J[b]+A(x,y,z);m=WX;rs=np.random.RandomState(7)
+    c.ell('hips',m,p('hips',0,0,0),(.17,.15,.14),.08);c.ell('spine',m,p('spine',0,.05,.02),(.15,.18,.13),.08);c.ell('chest',m,p('chest',0,.08,-.03),(.22,.19,.17),.08)
+    for i in range(5):c.lr(lambda:c.cap('chest',TE,p('chest',.02,.12-.055*i,.135-.012*i),p('chest',.15,.08-.06*i,.07),.013,.010,.01))
+    for i in range(34):
+        a=i*2.4;y=rs.uniform(-.1,.30);r=.20-.05*y;l=rs.uniform(.08,.30);c.cap('chest' if y>0 else 'hips',m,p('chest',r*np.sin(a),y,.75*r*np.cos(a)-.02),p('chest',r*1.04*np.sin(a),y-l,.78*r*np.cos(a)-.02),.022,.030,.03)
+    def L():
+        c.cap('sL',m,J['sL'],J['eL'],.075,.055,.06);c.cap('eL',m,J['eL'],J['hL'],.055,.075,.04);h=J['hL'];d=(J['hL']-J['eL'])/.36;c.ell('hL',m,h+d*.04,(.07,.08,.07),.05)
+        for i in range(4):z=.055-i*.037;c.cap('hL',m,h+d*.08+A(0,0,z),h+d*(.20+.04*(i%2))+A(-.02,0,z*1.4),.024,.010,.02)
+        for i in range(5):a=J['eL']+(J['hL']-J['eL'])*(i/5);c.cap('eL',m,a+A(.03,-.03,0),a+A(.03,-.13-.05*(i%3),0),.022,.014,.03)
+        c.cap('tL',m,J['tL'],J['kL'],.09,.07,.06);c.cap('kL',m,J['kL'],J['fL'],.065,.085,.05);c.ell('fL',m,p('fL',.0,-.04,.04),(.13,.05,.15),.06)
+    c.lr(L);h=J['head'];q=lambda x,y,z:h+A(x,y,z);c.cap('neck',m,p('neck',0,-.08,-.02),p('neck',0,.10,.03),.075,.07,.05)
+    c.ell('head',m,q(0,.13,.02),(.125,.155,.13),.03);c.ell('head',m,q(0,.0,.06),(.085,.07,.085),.04);c.ell('head',DK,q(0,-.005,.125),(.05,.062,.06),.02,None,1);c.ell('head',DK,q(0,-.005,.10),(.047,.056,.04),.002)
+    c.lr(lambda:(c.ell('head',m,q(.05,.12,.125),(.034,.042,.05),.02,None,1),c.ell('head',EM,q(.05,.118,.088),(.022,.026,.02),.002),c.cap('head',m,q(.02,.175,.135),q(.10,.155,.10),.018,.022,.02),c.cap('head',m,q(.10,.11,.08),q(.105,-.07,.07),.022,.016,.02)))
+    for i in range(9):a=i*.7;c.cap('head',m,q(.10*np.sin(a),.22,.09*np.cos(a)),q(.12*np.sin(a),.12-.05*(i%3),.115*np.cos(a)-.02),.024,.018,.02)
+    for x,y,z,l in((0,.27,0,.12),(.07,.24,-.03,.08),(-.065,.25,.02,.10)):c.cap('head',m,q(x,y-.02,z),q(x*1.1,y+l,z),.030,.024,.02);c.cap('head',DK,q(x*1.1,y+l,z),q(x*1.12,y+l+.035,z),.006,.005,.002)
+    c.save('tallow',[(.0135,lambda r:r.b!='head'),(.0098,lambda r:r.b=='head')],sig=.045)
+def mothy(name,queen):
+    c=Clay();B=['body','head','abd','wL','vL','wR','vR','lL','lR'];J=c.J;J.update(body=A(0,0,0),head=A(0,.10,.26),abd=A(0,-.04,-.20),wL=A(.12,.10,.05),vL=A(.12,.06,-.08),wR=A(-.12,.10,.05),vR=A(-.12,.06,-.08),lL=A(.08,-.12,.1),lR=A(-.08,-.12,.1))
+    c.ell('body',FU,(0,0,0),(.17,.17,.24),.05);rs=np.random.RandomState(3)
+    for i in range(30):a=i*2.4;z=rs.uniform(-.1,.24);c.cap('body',FU,(.12*np.sin(a),.12*np.cos(a),z),(.23*np.sin(a),.22*np.cos(a),z-.10),.04,.010,.03)
+    n=7 if queen else 5
+    for i in range(n):r=(.15-.013*i)*(1.5 if queen else 1);c.ell('abd',FU if i%2 else SK,(0,-.05-.045*i,-.24-.10*i),(r,r*.95,.085),.012)
+    c.cap('abd',IR,(0,-.05-.045*n,-.24-.10*n),(0,-.12-.045*n,-.40-.10*n),.03,.003,.02)
+    c.ell('head',FU,(0,.11,.30),(.12,.11,.11),.03);c.ell('head',DK,(0,.045,.40),(.055,.05,.035),.01)
+    for i in range(8):a=i/8*6.283;c.cap('head',TE,(.05*np.sin(a),.045+.045*np.cos(a),.41),(.022*np.sin(a),.045+.02*np.cos(a),.47),.010,.002,.003)
+    def F():
+        c.ell('head',EM,(.082,.135,.355),(.055,.065,.055),.004)
+        P0=[(.04,.20,.33),(.10,.32,.40),(.20,.40,.42),(.31,.42,.38)]
+        for a,b in zip(P0,P0[1:]):c.cap('head',SK,a,b,.010,.007,.004)
+        for i in range(9):t=i/8;x=.05+.26*t;y=.22+.21*t**.6;c.cap('head',SK,(x,y,.36+.05*t),(x+.06,y-.05,.34+.05*t),.005,.003,.002)
+        # alas: membrana fina con nervios y borde roto
+        def wing(b,pts,th,rib):
+            pts=np.array(pts,np.float32)
+            def f(p,pts=pts):
+                x,z=p[...,0],p[...,2];d=None;s=None
+                for i in range(len(pts)):
+                    a=pts[i-1];e=pts[i];ed=e-a;w0=x-a[0];w1=z-a[1];h=np.clip((w0*ed[0]+w1*ed[1])/(ed@ed),0,1);dd=(w0-ed[0]*h)**2+(w1-ed[1]*h)**2;d=dd if d is None else np.minimum(d,dd)
+                    c1=(z>=a[1])&(z<e[1])&(ed[0]*w1>ed[1]*w0);c2=(z<a[1])&(z>=e[1])&(ed[0]*w1<ed[1]*w0);t=np.where(c1|c2,-1,1);s=t if s is None else s*t
+                y=p[...,1]-.10-.10*np.clip(x,0,2)*.5+.03*np.sin(x*9+z*4);return np.maximum(s*np.sqrt(d),np.abs(y)-th)*.8
+            C=pts.mean(0);c.add(f,(C[0],.12,C[1]),float(np.linalg.norm(pts-C,axis=1).max())+.12,b,CA,.004)
+            for e in rib:c.cap(b,SK,(.10,.105,.02),(e[0],.10+.05*e[0],e[1]),.016,.007,.008)
+            for k in range(1 if not queen else 2):
+                ex,ez,er=((.62,.12,.115),(.95,.30,.07))[k] if b=='wL' else ((.48,-.42,.095),(.62,-.22,.05))[k];c.ell(b,PT,(ex,.10+.05*ex,ez),(er,.022,er),.002);c.ell(b,EM,(ex,.10+.05*ex,ez),(er*.55,.027,er*.55),.001)
+        wing('wL',[(.08,-.10),(.10,.16),(.45,.42),(.95,.58),(1.22,.52),(1.10,.34),(1.16,.18),(.98,.10),(1.0,-.06),(.80,-.10),(.70,-.20),(.40,-.12)],.011,((1.18,.50),(1.12,.18),(.98,-.04),(.68,-.17)))
+        wing('vL',[(.08,.0),(.40,-.10),(.72,-.18),(.86,-.36),(.72,-.44),(.74,-.60),(.55,-.62),(.46,-.80),(.32,-.62),(.16,-.40)],.011,((.84,-.35),(.72,-.58),(.46,-.76),(.2,-.42)))
+        for i in range(3):z=.14-.10*i;c.cap('lL',SK,(.08,-.12,z),(.24,-.20,z+.06),.018,.014,.01);c.cap('lL',SK,(.24,-.20,z+.06),(.20,-.42,z+.12),.013,.005,.006)
+    c.lr(F)
+    if queen:
+        for i in range(9):a=(i-4)*.42;h=.24+.10*(i%2);c.cap('head',WX,(.09*np.sin(a),.19,.27-.04*np.cos(a)),(.20*np.sin(a),.19+h*np.cos(a*.6),.22),.028,.020,.015);c.ell('head',EM,(.21*np.sin(a),.225+h*np.cos(a*.6),.22),(.014,.03,.014),.002)
+        for i in range(14):a=i*2.4;z=-.3-.045*i;c.ell('abd',EM,(.19*np.sin(a),-.10-.02*i+.17*np.cos(a),z),(.035,.035,.035),.01)
+    c.save(name,[(.0125,lambda r:1)],B,[-1,0,0,0,0,0,0,0,0],.03)
+def moth():mothy('moth',0)
+def queen():mothy('queen',1)
+def dirge():
+    c=Clay();J=human(c,1.30,.22,.30,.42,.14,.44,.52,.52,.17,.62,.60,.42);p=lambda b,x,y,z:J[b]+A(x,y,z)
+    c.rev('hips',CA,(0,0,0),lambda y:.20+.40*np.clip((1.35-y)/1.3,0,1)**1.3,.10,1.45,.05,.8,.02,.06,10);c.ell('chest',IR,p('chest',0,.14,0),(.44,.36,.30),.04);c.ell('spine',IR,p('spine',0,.05,0),(.24,.26,.19),.05)
+    for i in range(5):c.lr(lambda:c.cap('chest',TE,p('chest',.03,.30-.10*i,.30-.02*i),p('chest',.34-.03*i,.18-.10*i,.18),.030,.018,.012))
+    c.cap('chest',TE,p('chest',0,.38,.27),p('chest',0,-.22,.24),.035,.028,.02)
+    for i in range(18):a=i/18*6.283;c.cap('chest',FU,p('chest',.30*np.sin(a),.40,.20*np.cos(a)-.04),p('chest',.55*np.sin(a),.20+.06*np.sin(i*2.3),.36*np.cos(a)-.05),.07,.014,.05)
+    def L():
+        s=J['sL'];c.ell('sL',IR,s+A(.05,.07,0),(.25,.19,.24),.01,(0,0,-.35));c.ell('sL',IR,s+A(.12,-.06,0),(.20,.14,.20),.01,(0,0,-.5));c.tor('sL',BR,s+A(.06,.05,0),.235,.02,(0,0,-.4),.006)
+        c.ell('sL',TE,s+A(.10,.24,.02),(.10,.11,.12),.02);c.lr
+        c.ell('sL',DK,s+A(.135,.235,.115),(.028,.03,.03),.006);c.ell('sL',DK,s+A(.07,.235,.125),(.028,.03,.03),.006)
+        for k in range(3):c.cap('sL',WX,s+A(.02+.08*k,.30,-.06),s+A(.02+.08*k,.42+.05*(k%2),-.06),.028,.022,.015);c.ell('sL',EM,s+A(.02+.08*k,.46+.05*(k%2),-.06),(.013,.03,.013),.002)
+        c.cap('sL',IR,s,J['eL'],.115,.085,.03);c.ell('eL',BR,J['eL'],(.115,.12,.115),.01);c.cap('eL',IR,J['eL'],J['hL'],.095,.075,.012);d=(J['hL']-J['eL'])/.52;e=J['eL'];c.cap('eL',IR,e+A(.04,.05,-.03),e+A(.16,.22,-.12),.05,.006,.02);fist(c,1.7,IR)
+        c.cap('tL',IR,J['tL'],J['kL'],.13,.10,.03);c.cap('kL',IR,J['kL'],J['fL'],.10,.085,.02);c.cap('fL',IR,p('fL',0,-.05,-.05),p('fL',.02,-.07,.24),.085,.045,.02)
+    c.lr(L);h=J['head'];q=lambda x,y,z:h+A(x,y,z);c.cap('neck',IR,p('neck',0,-.1,0),p('neck',0,.14,0),.10,.09,.03)
+    # cráneo encerrado en una jaula de campana, con astas de hierro
+    c.ell('head',TE,q(0,.20,.0),(.125,.14,.15),.02);c.ell('head',TE,q(0,.08,.07),(.075,.08,.08),.03);c.lr(lambda:(c.ell('head',DK,q(.05,.17,.135),(.036,.034,.035),.006),c.ell('head',EM,q(.05,.17,.142),(.014,.014,.014),.001),c.ell('head',TE,q(.085,.115,.075),(.03,.025,.05),.02)));c.ell('head',DK,q(0,.115,.155),(.015,.024,.02),.004)
+    for i in range(7):c.cap('head',DK,q((i-3)*.018,.075,.150-.002*abs(i-3)**2),q((i-3)*.018,.035,.148-.002*abs(i-3)**2),.004,.004,.001)
+    bp=lambda y:.27-.13*np.clip((y+.05)/.5,0,1)**1.6
+    for i in range(10):
+        a=(i+.5)/10*6.283
+        for k in range(5):y0=-.06+.10*k;y1=y0+.10;c.cap('head',BR,q(bp(y0)*np.sin(a),y0,bp(y0)*np.cos(a)),q(bp(y1)*np.sin(a),y1,bp(y1)*np.cos(a)),.014,.013,.004)
+    for y,r in((-.06,.024),(.16,.012),(.44,.02)):c.tor('head',BR,q(0,y,0),bp(y)+.002,r,None,.006)
+    c.ell('head',BR,q(0,.46,0),(.14,.06,.14),.02)
+    def AN():
+        T0=[(.10,.46,0),(.28,.60,-.04),(.42,.82,-.02),(.44,1.06,.04)]
+        for a,b,r in zip(T0,T0[1:],(.04,.032,.024)):c.cap('head',IR,q(*a),q(*b),r,r*.78,.012)
+        for a,b in(((.28,.60,-.04),(.30,.80,.10)),((.40,.78,-.02),(.60,.92,-.04)),((.42,.90,0),(.32,1.08,.03)),((.44,1.04,.04),(.52,1.20,.06))):c.cap('head',IR,q(*a),q(*b),.024,.003,.01)
+    c.lr(AN);c.save('dirge',[(.0215,lambda r:r.b!='head'),(.0135,lambda r:r.b=='head')],sig=.05)
+def arms():
+    # brazo derecho: puño cerrado sobre el eje Y (la maza pasa por ahí). Antebrazo hacia +z (cámara)
+    for side in(1,-1):
+        c=Clay();c.J['r']=A(0,0,0);m=SK
+        if side>0:
+            c.ell('r',m,(.030,0,.045),(.042,.052,.040),.022)
+            for i in range(4):
+                y=.040-i*.0265;r=.0165-.0012*abs(i-1.2);K=[(.052,y,.018),(.040,y-.001,-.030),(.000,y-.003,-.046),(-.036,y-.004,-.022),(-.030,y-.004,.010)]
+                for a,b in zip(K,K[1:]):c.cap('r',m,a,b,r,r*.95,.006)
+                c.ell('r',m,(.046,y,-.022),(r*1.12,r*1.02,r*1.12),.006);c.ell('r',m,(.002,y-.003,-.054),(r*.98,r*.95,r*.9),.006);c.ell('r',TE,(-.030,y-.004,-.036),(.007,.009,.0095),.002)
+            c.cap('r',m,(.020,.045,.045),(-.022,.052,.026),.021,.018,.015);c.cap('r',m,(-.022,.052,.026),(-.046,.040,-.012),.018,.014,.008);c.ell('r',TE,(-.055,.040,-.010),(.006,.010,.012),.002)
+            ax=lambda t,x=0,y=0:(.034+x+.10*t,-.004+y-.05*t,.075+.40*t)
+        else:
+            c.ell('r',m,(0,-.030,.0),(.050,.022,.055),.02) # palma hacia arriba
+            for i in range(4):
+                x=.040-i*.027;K=[(x,-.030,-.045),(x*1.12,-.020,-.085),(x*1.18,.008,-.108),(x*1.15,.034,-.108)];r=.0145
+                for a,b in zip(K,K[1:]):c.cap('r',m,a,b,r,r*.93,.007)
+                for k in K[1:3]:c.ell('r',m,k,(r*1.1,)*3,.005)
+                c.ell('r',TE,(x*1.15,.038,-.121),(.0085,.010,.005),.002)
+            c.cap('r',m,(.035,-.030,.030),(.078,-.012,.0),.021,.018,.018);c.cap('r',m,(.078,-.012,.0),(.082,.022,-.030),.017,.013,.008);c.ell('r',TE,(.090,.026,-.034),(.005,.010,.009),.002)
+            ax=lambda t,x=0,y=0:(x-.06*t,-.034+y-.05*t,.045+.40*t)
+        g=lambda t,x=0,y=0:A(*ax(t,x,y))
+        c.cap('r',m,g(0),g(.35),.036,.045,.025);c.cap('r',m,g(.3),g(1.),.045,.066,.03);c.ell('r',m,g(.62,.02,.012),(.045,.040,.12),.03)
+        for i in range(3):c.cap('r',m,g(.02,(i-1)*.016,.030),g(.30,(i-1)*.012,.040),.006,.005,.012)
+        ro=(1.45,0,.12 if side<0 else -.22)
+        c.cap('r',LE,g(.24),g(.80),.053,.073,.004)
+        for t in(.26,.40,.62,.79):c.tor('r',BR,g(t),.052+.034*(t-.2),.0085,ro,.003)
+        for k in range(3):a=(k-1)*.8;o=A(np.sin(a),np.cos(a),0);r=.055;c.cap('r',BR,g(.30)+o*r,g(.74)+o*(r+.016),.012,.015,.005)
+        for k in range(4):t=.34+.11*k;c.cap('r',IR,g(t)+A(0,.055+.03*(t-.2),0),g(t+.02)+A(0,.098+.03*(t-.2),0),.013,.002,.005)
+        for k in range(22):a=k*2.4;o=A(np.sin(a),np.cos(a),0);t=.80+.05*(k%3);c.cap('r',FU,g(t)+o*.055,g(t-.10)+o*.098,.022,.005,.016)
+        c.save('armR' if side>0 else 'armL',[(.0042,lambda r:1)],['r'],[-1])
+def props2():
+    J0=lambda c:c.J.__setitem__('r',A(0,0,0))
+    c=Clay();J0(c) # tapa de ataúd: escudo
+    c.box('r',LE,(0,.0,0),(.33,.72,.045),.03,None,.01);c.box('r',LE,(.34,.78,0),(.22,.40,.2),.01,(0,0,-.55),.01,1);c.box('r',LE,(-.34,.78,0),(.22,.40,.2),.01,(0,0,.55),.01,1);c.box('r',LE,(.42,-.55,0),(.20,.60,.2),.01,(0,0,.20),.01,1);c.box('r',LE,(-.42,-.55,0),(.20,.60,.2),.01,(0,0,-.20),.01,1)
+    for y in(-.45,.0,.42):c.box('r',IR,(0,y,.045),(.30,.035,.02),.01,None,.006)
+    c.box('r',BR,(0,.12,.06),(.035,.42,.02),.012,None,.006);c.box('r',BR,(0,.26,.06),(.17,.035,.02),.012,None,.006)
+    for i in range(10):c.ell('r',IR,((-1)**i*.26,-.55+.12*i,.055),(.02,.02,.02),.004)
+    c.save('lid',[(.015,lambda r:1)],['r'],[-1])
+    c=Clay();J0(c);c.cap('r',LE,(0,-.55,0),(0,.62,0),.030,.034,.01);c.ell('r',IR,(0,.80,0),(.16,.20,.16),.03)
+    for i in range(16):a=i*2.4;y=.68+.24*((i*.618)%1);c.cap('r',IR,(.12*np.sin(a),y,.12*np.cos(a)),(.27*np.sin(a),y+(y-.8)*.6,.27*np.cos(a)),.038,.003,.01)
+    c.tor('r',BR,(0,.60,0),.05,.02,None,.008);c.save('maul',[(.0135,lambda r:1)],['r'],[-1])
+    c=Clay();J0(c);c.cap('r',LE,(0,-1.0,0),(0,1.2,0),.032,.036,.01) # pala de sepulturero con filo de guadaña
+    c.box('r',IR,(0,1.52,0),(.22,.34,.028),.02,None,.02);c.ell('r',IR,(0,1.84,0),(.21,.20,.026),.03)
+    P1=[(.16,1.36),(.42,1.48),(.66,1.44),(.84,1.28),(.94,1.04)]
+    for a,b,r in zip(P1,P1[1:],(.055,.05,.04,.026)):c.cap('r',IR,(a[0],a[1],0),(b[0],b[1],0),r,r*.75,.02)
+    for i in range(6):c.tor('r',BR,(0,-.9+i*.36,0),.036,.012,None,.006)
+    c.tor('r',BR,(0,1.18,0),.06,.022,None,.01);c.save('spade',[(.017,lambda r:1)],['r'],[-1])
+    # estatua: doliente encapuchado que se tapa la boca
+    c=Clay();J0(c);S=IR;c.rev('r',S,(0,0,0),lambda y:.42+.22*np.clip((1.3-y)/1.3,0,1)**1.4-.12*np.clip((y-1.3)/.8,0,1),.30,2.15,.06,.82,0,.05,9);c.ell('r',S,(0,1.98,-.02),(.44,.24,.30),.15);c.ell('r',S,(0,2.42,.02),(.26,.34,.30),.10);c.ell('r',DK,(0,2.38,.27),(.155,.22,.16),.03,None,1);c.ell('r',S,(0,2.36,.09),(.13,.18,.13),.02);c.cap('r',S,(0,2.40,.21),(0,2.31,.235),.02,.025,.02)
+    c.lr(lambda:(c.cap('r',S,(.40,1.92,.0),(.46,1.45,.22),.15,.13,.08),c.cap('r',S,(.46,1.45,.22),(.10,2.12,.36),.12,.075,.05),c.ell('r',S,(.05,2.22,.30),(.085,.05,.05),.03),c.ell('r',DK,(.05,2.42,.205),(.028,.018,.02),.006),[c.cap('r',S,(.09-.02*i,2.17+.026*i,.33),(-.05,2.20+.026*i,.33),.016,.012,.006) for i in range(4)]))
+    for i in range(11):a=(i-5)*.30;c.cap('r',S,(.24*np.sin(a),1.9,.24*np.cos(a)),(.50*np.sin(a),.45,.46*np.cos(a)),.03,.05,.05)
+    c.box('r',S,(0,.15,0),(.72,.16,.62),.03,None,.03);c.box('r',S,(0,.36,0),(.60,.08,.52),.03,None,.03);c.save('mourner',[(.034,lambda r:1)],['r'],[-1])
+    # árbol retorcido
+    for nm,sd in(('tree',5),('tree2',11)):
+        c=Clay();J0(c);rs=np.random.RandomState(sd)
+        def br(a,d,l,r,k):
+            q=a
+            for i in range(4):
+                d=d+rs.normal(0,.22,3);d[1]+=.05 if k else .25;d/=np.linalg.norm(d);e=q+d*l/4;c.cap('r',CA,q,e,r*(1-.16*i),r*(1-.16*(i+1)),.05*min(1,r*5));q=e
+                if k<3 and (k or i>1):
+                    s=rs.normal(0,1,3);s[1]=abs(s[1])*.5;s/=np.linalg.norm(s);br(q,(d*.45+s*.9),l*.56,r*(1-.16*(i+1))*.62,k+1)
+        br(A(0,-.1,0),A(.1,1,.05),4.6,.36,0)
+        for i in range(9):a=i/9*6.283+.3;c.cap('r',CA,(.16*np.sin(a),.5,.16*np.cos(a)),(.55*np.sin(a),.10,.55*np.cos(a)),.15,.10,.12);c.cap('r',CA,(.55*np.sin(a),.10,.55*np.cos(a)),((1.0+.3*(i%3))*np.sin(a+.2),-.12,(1.0+.3*(i%3))*np.cos(a+.2)),.10,.03,.08)
+        c.ell('r',DK,(.02,1.35,.42),(.12,.24,.26),.08,None,1);c.save(nm,[(.046,lambda r:1)],['r'],[-1])
+    # hongo-vela gigante
+    c=Clay();J0(c);c.rev('r',WX,(0,0,0),lambda y:.20+.20*np.exp(-y*2.2)+.03*np.sin(y*7),-.2,2.6,.05,1.,0,.03,7);c.ell('r',PT,(0,2.62,0),(1.25,.62,1.25),.05);c.ell('r',PT,(0,2.18,0),(1.32,.46,1.32),.05,None,1)
+    for i in range(26):a=i/26*6.283;l=.12+.38*abs(np.sin(i*2.7));c.cap('r',PT,(1.16*np.sin(a),2.72,1.16*np.cos(a)),(1.23*np.sin(a),2.60-l,1.23*np.cos(a)),.07,.05,.05);c.cap('r',WX,(.25*np.sin(a),2.55,.25*np.cos(a)),(1.05*np.sin(a),2.66,1.05*np.cos(a)),.025,.02,.02)
+    for i in range(15):a=i*2.4;r=.35+.55*((i*.618)%1);y=2.62+.62*np.sqrt(1-(r/1.25)**2);c.ell('r',EM,(r*np.sin(a),y,r*np.cos(a)),(.10+.05*(i%3),.05,.10+.05*(i%3)),.03)
+    c.cap('r',WX,(0,3.1,0),(0,3.5,0),.14,.11,.08);c.save('shroom',[(.05,lambda r:1)],['r'],[-1])
+    # calavera, para montones
+    c=Clay();J0(c);c.ell('r',TE,(0,.14,-.02),(.115,.115,.135),.03);c.ell('r',TE,(0,.055,.07),(.065,.06,.06),.03);c.lr(lambda:(c.ell('r',DK,(.042,.115,.105),(.032,.030,.035),.008,None,1),c.ell('r',TE,(.075,.075,.06),(.025,.02,.045),.02)));c.ell('r',DK,(0,.07,.13),(.013,.02,.02),.004,None,1)
+    for i in range(6):c.cap('r',TE,((i-2.5)*.016,.03,.115-.002*(i-2.5)**2),((i-2.5)*.016,.004,.112-.002*(i-2.5)**2),.0085,.007,.003)
+    c.save('skull',[(.013,lambda r:1)],['r'],[-1])
+    # gárgola con cuernos para portones y columnas
+    c=Clay();J0(c);c.ell('r',S,(0,.25,0),(.30,.32,.30),.08);c.ell('r',S,(0,.10,.22),(.20,.17,.20),.08);c.ell('r',DK,(0,.02,.36),(.16,.075,.16),.03,None,1);c.cap('r',S,(0,.24,.30),(0,.14,.44),.06,.07,.05)
+    def G():
+        c.ell('r',DK,(.12,.27,.27),(.065,.045,.06),.02,None,1);c.ell('r',EM,(.12,.265,.235),(.04,.032,.03),.004);c.cap('r',S,(.03,.32,.30),(.24,.38,.20),.05,.05,.04);H0=[(.20,.45,0),(.44,.58,-.06),(.62,.46,-.02),(.62,.24,.10),(.48,.16,.18)]
+        for a,b,r in zip(H0,H0[1:],(.12,.105,.08,.05)):c.cap('r',TE,a,b,r,r*.78,.03)
+        for i in range(3):c.cap('r',TE,(.04+.05*i,.10,.38-.03*i),(.04+.05*i,.01,.40-.03*i),.022,.004,.008)
+    c.lr(G);c.save('gargo',[(.02,lambda r:1)],['r'],[-1])
+F=dict(dagra=dagra,wick=wick,snuffer=snuffer,muffler=muffler,ladle=ladle,hush=hush,props=props,needler=needler,pall=pall,tallow=tallow,moth=moth,queen=queen,dirge=dirge,arms=arms,props2=props2)
 for n in(sys.argv[1:] or F):F[n]()

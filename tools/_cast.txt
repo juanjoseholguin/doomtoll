@@ -1,1 +1,0 @@
-await go('shore');g.after=[];g.hero.pos.set(-1.9,0,2);g.hero.yaw=.5;const a=g.spawn('snuffer',.2,2),b=g.spawn('muffler',1.7,2.3),c=g.spawn('stone'&&'muffler',2.8,1.2);g.mode='title';run(1.6);[a,b,c].forEach(f=>f.yaw=-.3);g.S={...g.S,fix:1};g.st.want={x:.5,y:.30,z:.42};g.st.v={x:.5,y:.30,z:.42};run(.1);g.st.v={x:.5,y:.30,z:.42};run(.03);document.querySelector('#ui').hidden=true;
