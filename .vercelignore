@@ -1,0 +1,7 @@
+avances
+node_modules
+dist
+tools/out
+docs
+NOTAS.md
+__pycache__
