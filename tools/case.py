@@ -1,77 +1,71 @@
-# Arma el caso: una sola pieza de 1400 px de ancho que se corta en láminas. python tools/case.py
-import re,base64
-C='c/';P='p/'
-font=''.join(f"@font-face{{font-family:G;font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(open(f'node_modules/@fontsource/grenze/files/grenze-latin-{w}-normal.woff2','rb').read()).decode()})}}" for w in(500,700))
-ui=open('src/ui.js',encoding='utf8').read();I=dict(re.findall(r"(\w+): '(<[^']+)'",ui))
-ic=lambda k,c='':f'<svg class="ic {c}" viewBox="0 0 24 24">{I[k]}</svg>'
-im=lambda n,l,t,w,z=1,x='':f'<img src="{C}{n}.png" style="left:{l}px;top:{t}px;width:{w}px;z-index:{z};{x}">'
-def plate(n,t,h,mt=0,mb=0,x='',pos='50% 50%'):
-  return f'<div class="pl" style="top:{t}px;height:{h}px;background:url({P}{n}.jpg) {pos}/cover;-webkit-mask:linear-gradient(transparent,#000 {mt}px,#000 calc(100% - {mb}px),transparent);{x}"></div>'
-# cadena continua que baja por todo el caso y termina en la campana
-S=[]
-def sec(h,b,c=''):S.append((h,b,c))
-glow=lambda x,y,r,c,o=.8:f'<div class="gl" style="left:{x-r}px;top:{y-r}px;width:{2*r}px;height:{2*r}px;background:radial-gradient(closest-side,{c},transparent);opacity:{o}"></div>'
+# Caso de Behance: una sola tira de 1400 px que se corta en láminas. python tools/case.py
+import base64,re,cv2,numpy as np
+from PIL import Image
+D='avances/caso2/'
+# título por etapas: contorno -> tallado -> metal
+t=np.array(Image.open(D+'title.png')).astype('f4');h,w=t.shape[:2];al=t[...,3]/255;ed=np.abs(cv2.Laplacian(cv2.GaussianBlur(t[...,:3].mean(2)*al,(0,0),2.4),cv2.CV_32F,ksize=5));out=cv2.dilate((al>.5).astype('u1'),None)-cv2.erode((al>.5).astype('u1'),None,iterations=5)
+m=cv2.imread('avances/v3/doom.png',0) if 0 else None;dk=(t[...,:3].max(2)<34)&(al>.9);ink=cv2.morphologyEx(dk.astype('u1'),cv2.MORPH_OPEN,np.ones((5,5),'u1')).astype('f4');ink=(ink-cv2.erode(ink,None,iterations=3))*200;L=np.zeros_like(t);L[...,:3]=(255,230,176);L[...,3]=np.clip(out*255+cv2.GaussianBlur(ink,(0,0),1),0,255);S=t.copy();g=t[...,:3].mean(2,keepdims=True);S[...,:3]=np.clip(g*np.array([.82,.70,.50])*1.1,0,255)
+x=np.arange(w)[None]+(np.arange(h)[:,None]-h/2)*-.45;k1=np.clip((x-w*.375)/8,0,1)[...,None];k2=np.clip((x-w*.635)/8,0,1)[...,None];Image.fromarray((L*(1-k1)+(S*(1-k2)+t*k2)*k1).astype('u1')).resize((2600,round(2600*h/w)),3).save(D+'stages.png')
+def f64(n,w):return base64.b64encode(open(f'node_modules/@fontsource/{n}/files/{n}-latin-{w}-normal.woff2','rb').read()).decode()
+css=''.join(f"@font-face{{font-family:{a};font-weight:{w};src:url(data:font/woff2;base64,{f64(n,w)})}}" for a,n,w in(('G','grenze',500),('G','grenze',700),('Q','grenze-gotisch',800)))
+ui=open('src/ui.js',encoding='utf8').read();I=dict(re.findall(r"(\w+): '(<[^']+)'",ui));ic=lambda k:f'<svg class="ic" viewBox="0 0 24 24">{I[k]}</svg>'
+S=[];sec=lambda h,b,s='':S.append(f'<section style="height:{h}px;{s}">{b}</section>')
+def pic(src,l,t,w,h,pos='50% 50%',z=1,x=''):return f'<div style="position:absolute;left:{l}px;top:{t}px;width:{w}px;height:{h}px;background:url({src}) {pos}/cover;z-index:{z};{x}"></div>'
+im=lambda src,l,t,w,z=3,x='':f'<img src="{src}" style="left:{l}px;top:{t}px;width:{w}px;z-index:{z};{x}">'
+tx=lambda l,t,w,b,z=5,x='':f'<div class="tx" style="left:{l}px;top:{t}px;width:{w}px;z-index:{z};{x}">{b}</div>'
+fade=lambda a,b:f'-webkit-mask:linear-gradient(transparent,#000 {a}px,#000 calc(100% - {b}px),transparent);'
+def bell(x,top,ln,s,c,rot=0,z=4,lab=''):
+  # campana ahorcada; c = (claro, medio, oscuro)
+  i=f'b{abs(hash((x,top,s)))%99999}';return f'<svg style="position:absolute;left:{x-150*s}px;top:{top}px;z-index:{z};overflow:visible;filter:drop-shadow(0 18px 16px #0009)" width="{300*s}" height="{ln+330*s}"><defs><linearGradient id="{i}"><stop offset="0" stop-color="{c[2]}"/><stop offset=".22" stop-color="{c[1]}"/><stop offset=".36" stop-color="{c[0]}"/><stop offset=".5" stop-color="{c[1]}"/><stop offset=".86" stop-color="{c[2]}"/><stop offset=".95" stop-color="{c[1]}"/></linearGradient></defs><path d="M{150*s} -400V{ln+12*s}" stroke="#160907" stroke-width="{13*s+3}"/><path d="M{150*s} -400V{ln+12*s}" stroke="#a98245" stroke-width="{8*s+1}" stroke-dasharray="{9*s} {5*s}"/><g transform="translate(0 {ln}) scale({s}) rotate({rot} 150 10)"><path d="M150 0a26 26 0 1 1-.1 0zm0 14a12 12 0 1 0 .1 0z" fill="url(#{i})" stroke="#160907" stroke-width="5" fill-rule="evenodd"/><circle cx="152" cy="306" r="26" fill="url(#{i})" stroke="#160907" stroke-width="5"/><path d="M150 44c60 0 74 34 78 92 4 60 18 96 62 128l-10 26H20l-10-26c44-32 58-68 62-128 4-58 18-92 78-92z" fill="url(#{i})" stroke="#160907" stroke-width="7" stroke-linejoin="round"/><path d="M72 142c50 14 106 14 156 0M66 176c54 16 114 16 168 0M22 262c80 22 176 22 256 0" fill="none" stroke="#1609078c" stroke-width="6"/><path d="M196 288l-14-40 16-22-12-34" fill="none" stroke="#160907" stroke-width="6"/></g></svg>'
+BR=('#ffe7a6','#b7803a','#3a1c0c')
 # 1 afiche
-sec(2000,plate('sky',0,1500,0,700,'','60% 30%')+glow(700,760,720,'#ff4fae',.55)+glow(700,980,620,'#ff9a2a',.6)+glow(250,900,420,'#22d3ee',.35)+glow(1180,900,420,'#7c3aed',.6)
- +'<div class="rays"></div>'
- +im('hush',10,70,1380,1,'-webkit-mask:linear-gradient(#000 62%,transparent 96%)')
- +im('queen',830,600,560,2,'rotate:-8deg;filter:brightness(1.15)')+im('ladle',60,760,470,2,'-webkit-mask:linear-gradient(#000 70%,transparent 96%)')
- +im('dirge',985,850,380,3)+im('snuffer',300,900,190,3)+im('needler',925,960,205,3,'filter:brightness(1.5)')
- +im('tallow',20,1130,330,4)+im('pall',1040,1130,330,4)+im('muffler',905,1290,270,5)+im('moth',150,560,330,2,'rotate:12deg')
- +glow(700,1250,380,'#ffb347',.55)+im('dagra',380,850,640,6)
- +'<div class="smk" style="top:1480px;height:520px"></div><img class="logo" src="logo.svg" style="left:160px;top:1430px;width:1080px;z-index:8"><p class="tag" style="top:1838px">Every hit rings. Every ring lights the dark.</p><p class="cred" style="top:1896px">A first-person dark fantasy game for the browser. By Juan José Holguín</p>')
-# 2 historia
-sec(1180,plate('shore',0,1180,260,260,'','50% 50%')+'<div class="scr" style="top:180px;height:800px"></div>'+'<div class="tx" style="z-index:4;left:90px;top:300px;width:600px"><h2>The king could not stand the noise of mornings</h2><p>So he stole the tongue out of every bell in the world. No bells, no dawn. It has been night for a hundred years.</p><p>He missed one. Dagra swings it as a mace. In her other hand stands Wick, a candle who will not stop talking.</p></div>'+glow(1090,980,420,'#ff9a2a',.6)+im('wick',890,690,410,6,'rotate:4deg')+im('moth',985,-95,400,9,'rotate:-14deg'))
-# 3 manos
-btn=lambda x,y,k,a,b,d:f'<div class="cal" style="left:{x}px;top:{y}px">{ic(k)}<div><b>{a}</b><i>{b}</i><p>{d}</p></div></div>'
-sec(1560,plate('../../v2/hi/fight',200,860,200,160,'','50% 40%')+'<div class="tx" style="left:90px;top:40px;width:760px;z-index:5"><h2>You hold the only light in the kingdom</h2></div>'
- +'<div class="tx" style="left:90px;top:1000px;width:1220px;z-index:5"><p class="big">Wick’s flame is your lamp and your health. As it burns down, the room goes dark with it.</p></div>'
- +'<div class="acts" style="top:1120px">'+''.join(btn(0,0,*q) for q in(('hit','Strike','Left click','Three hits, and the third one slams.'),('toll','Toll','Hold and let go','A shockwave that stuns a crowd.'),('guard','Guard','Right click','Just in time, it turns the blow around.'),('kick','Kick','F','Into walls, off bridges, through shields.'),('cast','Wick’s fire','E','Spark, hot wax or a ring of candles.'),('ult','Dawn','R','A full sun burns everything on screen.')))+'</div>')
-# 4 enemigos
-F=(('muffler','Muffler','Wears a mitten on his hammer so nobody hears it coming.',300),('tallow','Tallow','Burns at both ends. Keep him away from Wick.',330),('snuffer','Snuffer','Puts out lights for a living. You are a light.',210),('needler','Needler','Sews mouths shut. Guard in time and she gets her needles back.',225),('pall','Pallbearer','Brought his own lid. Kick it open.',345),('moth','Gutter moth','Only wants to hug the flame.',430))
-x=[];pos=((40,250),(455,240),(945,190),(150,1010),(520,1000),(930,1090))
-for (n,a,d,w),(l,t) in zip(F,pos):
-  hh=590;cx=l+200
-  x.append(glow(cx,t+330,290,{'muffler':'#22c55e','tallow':'#ff8a2a','snuffer':'#7c3aed','needler':'#ff2e88','pall':'#3b82f6','moth':'#2dd4bf'}[n],.55)+(f'<img src="{C}{n}.png" style="left:{cx}px;top:{t+(0 if n!="moth" else 110)}px;translate:-50% 0;'+(f'height:{hh}px' if n!='moth' else 'width:430px')+f';z-index:3;{"filter:brightness(1.6)" if n=="needler" else ""}">')+f'<div class="nm" style="left:{l}px;top:{t+hh+14-(130 if n=="moth" else 0)}px"><b>{a}</b><p>{d}</p></div>')
-sec(1840,plate('wood',0,1840,300,300,'filter:brightness(.42) saturate(1.2)','30% 50%')+'<div class="tx" style="left:90px;top:60px;width:1200px"><h2>Everyone here works for the dark</h2></div>'+''.join(x)+im('moth',930,1700,520,9,'rotate:-22deg'))
-# 5 jefes
-B=(('queen','Mother Gutter','Parry her dive, or toll, to bring her down.','../../v2/hi/queen','50% 45%'),('dirge','Sir Dirge','Break his stance with guards made just in time.','../../v2/hi/dirge','50% 40%'),('ladle','Grandmother Ladle','Hit her glowing stew back into her mouth.','../../v2/hi/ladle','50% 50%'),('hush','King Hush','Pin his hands, then ring the great bell three times.','../../v2/hi/hush','50% 30%'))
-h=690;x=[]
-for i,(n,a,d,p,ps) in enumerate(B):
-  r=i%2;x.append(plate(p,170+i*(h-60),h,120,120,'',ps)+f'<div class="scr {"rt" if r else ""}" style="top:{170+i*(h-60)+h-330}px;height:300px"></div>'+f'<div class="tx bs {"rt" if r else ""}" style="top:{170+i*(h-60)+h-250}px"><h3>{a}</h3><p>{d}</p></div>')
-x.append(im('needler',1080,-250,0,1,'display:none'))
-sec(170+4*(h-60)-20,'<div class="tx" style="left:90px;top:40px;width:1200px;z-index:4"><h2>Four bosses, four ideas</h2></div>'+''.join(x))
-# 6 lugares y color
-L=(('shore','The Low Tide','#3aa7ff','#ff5fb0'),('wood','Candlecap Wood','#8b3dff','#2dd48f'),('crypt','The Broken Causeway','#ff7a1a','#7c4dff'),('kitchen','The Kitchen','#6fe01e','#ff9a1f'),('belfry','The Belfry','#6d5bff','#ff6ec7'))
-sec(1500,'<div class="tx" style="left:90px;top:50px;width:1200px;z-index:4"><h2>Two coloured gels per place</h2><p class="big">Fantasy films of the eighties lit fog with coloured sheets on the lamps. Each place keeps one pair, so you always know where you are.</p></div><div class="fan">'+''.join(f'<div style="background:url({P}{n}.jpg) {q}/cover"><span><i style="background:{a}"></i><i style="background:{b}"></i>{t}</span></div>' for (n,t,a,b),q in zip(L,('52% 50%','18% 50%','50% 50%','50% 50%','50% 50%')))+'</div>')
-# 7 capas
-sec(1500,'<div class="tx" style="left:90px;top:210px;width:1220px;z-index:4"><h2>One frame, four passes</h2></div><div class="cut">'+''.join(f'<div style="background-image:url({P}l{i}.jpg);--i:{i-1}"></div>' for i in(1,2,3,4))+'</div><div class="cutl">'+''.join(f'<div><b>{a}</b><p>{b}</p></div>' for a,b in(('Shape','Places are built by JavaScript. Characters are sculpted in Python.'),('Baked light','Lamps, windows and gels stored in a 3D texture.'),('Live flame','Wick, sparks and the ring of every hit.'),('Smoke and film','Volumetric fog, glow and grain on top.')))+'</div>')
-# 8 celular
-sec(1500,glow(1050,700,620,'#ff7a2a',.35)+glow(250,800,560,'#7c3aed',.5)+'<div class="tx" style="left:90px;top:60px;width:820px;z-index:4"><h2 style="width:820px">Every button says what it does</h2><p class="big">Name and icon on each one, and a controls page for keyboard, touch and gamepad. In English and Spanish.</p></div><div class="ph l" style="left:70px;top:640px"><img src="f1/00.jpg"></div><div class="ph l" style="left:270px;top:1170px"><img src="f1/01.jpg"></div><div class="ph p" style="left:985px;top:-90px"><img src="f2/00.jpg"></div>')
+sec(1900,pic('key1.jpg',-150,0,1700,1277,'50% 0',1,fade(0,330))+'<div class="blk" style="top:930px;height:970px"></div>'+im('title.png',40,1090,1320,6)+tx(0,1450,1400,'<h2 class="c m">Breaker of the Long Night</h2><p class="c bill">A first-person dark fantasy game for the browser<br>designed, sculpted, scored and coded by Juan José Holguín</p>'))
+# 2 historia en letra gigante llena de pintura
+sec(1840,'<div class="giant" style="top:-20px"><span>He could</span><span>not stand</span><span>the noise</span><span>of mornings</span></div>'+tx(90,1290,600,'<p class="big">So King Hush stole the tongue out of every bell in the world. No bells, no dawn. It has been night for a hundred years.</p>')+tx(760,1290,560,'<p class="big">He missed one. Dagra swings it as a mace. In her other hand she carries Wick, who is a candle, and who has opinions.</p>')+bell(1300,-330,300,.6,BR,6,2)+bell(722,1540,130,.55,BR,-5))
+# 3 identidad
+sec(1900,tx(90,40,900,'<h2>Two sewn moons and a clapper</h2><p class="big">The name is built like a film title from 1983: blackletter bones, airbrushed metal, a hard black horizon in every reflection.</p>')+im('stages.png',-40,480,1480,5)
+ +tx(90,850,330,'<h3>Bones</h3><p>Grenze Gotisch, with horns grown out of the ends.</p>')+tx(530,850,360,'<h3>Carving</h3><p>Bevels cut from the distance to each edge.</p>')+tx(980,850,340,'<h3>Metal</h3><p>Bone sky, soot horizon, blood-orange ground.</p>')
+ +f'<div class="zoom" style="left:-60px;top:1130px;width:1520px;height:800px;background:url(title.png) -640px -190px/3900px auto no-repeat"></div>','')
+# 4 color y letra
+P=(('Sulphur',('#fff3a8','#d9b526','#5c4306')),('Blood orange',('#ffc48a','#e2571a','#5a1606')),('Oxblood',('#e57a62','#8c1c16','#2c0605')),('Bile',('#dfe88a','#7a8f2a','#27300a')),('Bone',('#fffbe6','#d8c79a','#5e4c2e')),('Soot',('#8a7a6a','#33251f','#0c0504')))
+sec(1700,''.join(bell(135+i*226,-420,520+(i%2)*150+(i==3)*40,.66,c,(-4,3,-2,4,-3,2)[i]) +tx(25+i*226,345+(i%2)*150+(i==3)*40,220,f'<h3 class="c" style="font-size:38px">{n}</h3>') for i,(n,c) in enumerate(P))
+ +tx(90,700,1220,'<h2 style="font-size:150px">No purple. No neon.</h2><p class="big" style="width:760px">The first version glowed pink and blue. This one looks ill. Every place keeps to these six, so the green soup and the red eyes really hurt.</p>')
+ +'<div class="abc" style="top:1130px">AaBbCcDdEe<br>FfGgHhKkLl<br>MmRrSsTtWw</div>'+tx(980,1190,340,'<h3>Grenze Gotisch</h3><p>Names, titles and threats.</p><h3 style="font-family:G;font-weight:700;margin-top:40px">Grenze</h3><p>Everything you need to read with a goblin in your face.</p>'))
+# 5 lugares
+PL=(('shore',8,'A sulphur sky over a causeway of ribs.'),('wood',9,'The mushrooms are candles. The flowers look back.'),('road',10,'Stone hands hold up the bridge. They might let go.'),('kitchen',11,'Something smells delicious. It might be you.'),('belfry',12,'The last bell, and the one who hates it.'))
+b=tx(90,30,1220,'<h2>Five places, five sick skies</h2>');y=250
+import json
+for i,(n,k,d) in enumerate(PL):
+  r=i%2;W,H=Image.open(f'{D}n/{k}.png').size;nw=min(860,round(W*.86));hh=470
+  b+=pic(f'../v3/s/{n}.jpg',0,y,1400,hh+90,'50% 45%',1,f'clip-path:polygon(0 {0 if r else 90}px,100% {90 if r else 0}px,100% {hh if r else hh+90}px,0 {hh+90 if r else hh}px);')+im(f'n/{k}.png',1310-nw if r else 80,y+hh-205,nw,4)+f'<p class="cap" style="top:{y+hh-205+round(nw*H/W)+2}px;{"right:100px" if r else "left:100px"}">{d}</p>';y+=hh+6
+sec(y+110,b)
+# 6 villanos
+sec(1800,pic('key3.jpg',-330,0,2060,1160,'50% 0',1,fade(120,260))+'<div class="blk" style="top:800px;height:600px"></div>'+im('n/4.png',50,800,400,5,'rotate:-3deg')+im('n/5.png',365,965,680,6)+im('n/3.png',900,800,460,5,'rotate:3deg')
+ +tx(60,1150,390,'<p class="c">Digs your grave first, to be polite. Guard just in time to break him.</p>')+tx(500,1150,410,'<p class="c">Hit her stew back into her mouth.</p>')+tx(960,1150,390,'<p class="c">Blinded by bells. Parry her dive.</p>')
+ +''.join(f'<img src="c/{n}.png" style="left:{132+i*227}px;top:1340px;height:335px;translate:-50% 0;z-index:4;{x}"><p class="nm" style="left:{132+i*227-116}px;top:1695px">{a}</p>' for i,(n,a,x) in enumerate((('muffler','Muffler',''),('snuffer','Snuffer','filter:brightness(1.5)'),('tallow','Tallow',''),('needler','Needler','filter:brightness(1.6)'),('pall','Pallbearer','filter:brightness(1.3)'),('wick','Wick','height:235px;margin-top:100px')))))
+# 7 afiche y caja
+box=('<div class="box"><div class="f fr"><div style="position:absolute;inset:0;background:url(key1.jpg) 47% 30%/auto 118%"></div><div class="blk" style="top:55%;height:45%"></div><img src="title.png" style="position:absolute;left:4%;width:92%;bottom:17%"><p>Be kind. Rewind before dawn.</p></div><div class="f sp"><img src="title.png"></div></div>')
+sec(1930,'<div class="post">'+f'<div style="position:absolute;inset:26px;background:url(key2.jpg) 50% 0/cover"></div><div class="blk" style="inset:auto 26px 26px 26px;height:560px"></div><img src="title.png" style="position:absolute;left:60px;width:800px;bottom:190px"><p>He sewed it shut himself.<br>He could not bear the noise of mornings.</p><i></i></div>'+box+tx(1030,90,340,'<h2 style="font-size:84px">On the wall and on the shelf</h2><p>The poster you would have stolen from the rental shop, and the box you were not allowed to take home.</p>'))
+# 8 jugar
+K=(('hit','Strike','Every hit rings, and lights the room.'),('toll','Toll','Hold, let go. A shockwave stuns the crowd.'),('guard','Guard','Just in time, it turns the blow around.'),('kick','Kick','Into walls, off bridges, through shields.'),('cast','Wick’s fire','Spark, hot wax or a ring of flame.'),('dash','Dash','Out of the way of the spoon.'))
+sec(2000,pic('../v3/hi/eyes.jpg',0,0,1400,900,'20% 50%',1,fade(200,260))+tx(90,640,1220,'<h2 style="font-size:150px">You hold the only light</h2><p class="big" style="width:820px">Wick’s flame is your lamp and your health. As he burns down, the room goes dark with him.</p>')
+ +'<div class="acts" style="top:1120px">'+''.join(f'<div>{ic(k)}<span><h3>{a}</h3><p>{d}</p></span></div>' for k,a,d in K)+'</div>'
+ +'<div class="ph" style="left:60px;top:1590px;rotate:-3deg"><img src="f3/00.jpg"></div><div class="ph" style="left:720px;top:1560px;rotate:2.5deg"><img src="f3/01.jpg"></div>')
 # 9 final
-sec(1300,plate('dawn',0,1300,300,0,'','50% 45%')+'<div class="tx" style="left:0;top:600px;width:1400px;text-align:center;z-index:4;color:#2a0f3d;text-shadow:none"><h2 style="margin:0">Now go and wake them up</h2><p class="big" style="font-weight:700;font-size:42px">doomtoll-game.vercel.app</p></div>'+im('dagra',455,250,490,5,'display:none'))
-css=font+'''*{box-sizing:border-box;margin:0}body{width:1400px;background:linear-gradient(#07051a,#170b45 30%,#0d0830 60%,#1d0f3f);color:#ffeec4;font:500 27px/1.28 G;text-shadow:0 2px 0 #05040f,0 0 22px #05040fcc}
-section{position:relative;width:1400px}body{overflow-x:clip}section>img,.pl,.gl,.smk,.rays,.tx,.tag,.cred,.acts{position:absolute}.pl{left:0;right:0}
-h2{font-weight:700;font-size:92px;line-height:.95;letter-spacing:-.005em;margin-bottom:26px;text-wrap:balance}h3{font-weight:700;font-size:68px;line-height:1}.tx p{margin-top:14px;font-size:30px}.tx p.big{font-size:34px;line-height:1.25;text-wrap:pretty}
-.gl{mix-blend-mode:screen}.smk{left:0;right:0;background:linear-gradient(transparent,#0a0622e0 45%,#0a0622 80%,transparent);z-index:7}.rays{left:-300px;right:-300px;top:-200px;height:1900px;background:repeating-conic-gradient(from 0deg at 50% 52%,#ffb0e022 0 3deg,transparent 3deg 9deg);-webkit-mask:radial-gradient(closest-side at 50% 52%,#000,transparent)}
-.logo{filter:drop-shadow(0 14px 30px #05040f)}.tag{left:0;right:0;text-align:center;font-weight:700;font-size:44px;z-index:9}.cred{left:0;right:0;text-align:center;font-size:23px;z-index:9;color:#d9c9a4}
-.ic{width:74px;height:74px;padding:15px;flex:none;fill:none;stroke:#ffc24a;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;background:#1a1550;border-radius:50%;box-shadow:0 0 0 3px #b9762a}
-.acts{left:90px;right:90px;display:grid;grid-template-columns:repeat(3,1fr);gap:46px 40px}.cal{display:flex;gap:20px}.cal b{font-size:34px;line-height:1;margin-right:10px}.cal i{font-style:normal;color:#ffc24a;font-weight:700;font-size:23px}.cal p{font-size:24px;line-height:1.2;margin-top:6px}
-.nm{position:absolute;width:400px;text-align:center;z-index:5;padding:0 18px}.nm b{font-size:46px;line-height:1.05;display:block}.nm p{font-size:25px;line-height:1.2;text-wrap:balance}
-.scr{position:absolute;left:0;width:1000px;background:radial-gradient(farthest-side at 25% 55%,#07051ae6,#07051a99 55%,transparent);z-index:3}.scr.rt{left:auto;right:0;background:radial-gradient(farthest-side at 75% 55%,#07051ae6,#07051a99 55%,transparent)}.bs{left:90px;width:620px;z-index:4}.bs.rt{left:auto;right:90px;text-align:right}
-.fan{position:absolute;left:-60px;right:-60px;top:410px;height:1230px;z-index:2;display:flex}.fan div{flex:1;position:relative;clip-path:polygon(70px 0,calc(100% + 0px) 0,calc(100% - 70px) 100%,0 100%);margin-right:-62px}.fan div:last-child{margin-right:0}.fan span{position:absolute;left:0;bottom:44px;writing-mode:vertical-rl;rotate:184deg;left:96px;font-weight:700;font-size:40px;line-height:1;white-space:nowrap;display:flex;align-items:center;gap:12px}.fan i{width:34px;height:34px;border-radius:50%;box-shadow:0 0 0 3px #05040f}
-.cut{position:absolute;left:0;right:0;top:360px;height:788px}.cut div{position:absolute;inset:0;background-size:1400px 788px;--a:calc(var(--i)*25% + 60px);clip-path:polygon(calc(var(--i)*350px + 50px) 0,1400px 0,1400px 100%,calc(var(--i)*350px - 50px) 100%);filter:drop-shadow(0 0 0 #000)}.cut div:first-child{clip-path:none}
-.cutl{position:absolute;left:40px;right:40px;top:1180px;display:grid;grid-template-columns:repeat(4,1fr);gap:34px}.cutl b{font-size:40px;color:#ffc24a;line-height:1.1}.cutl p{font-size:25px;line-height:1.22}
-.ph{position:absolute;background:#05040f;border-radius:44px;padding:14px;box-shadow:0 0 0 3px #6b5a8a,0 40px 80px #000b;z-index:3}.ph img{display:block;width:100%;height:100%;border-radius:32px;object-fit:cover}.ph.l{width:860px;height:414px}.ph.p{width:370px;height:772px}
-.chain{position:absolute;top:0;bottom:0;width:22px;z-index:2;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='60'%3E%3Cg fill='none' stroke='%23b9762a' stroke-width='5'%3E%3Crect x='4' y='3' width='14' height='30' rx='7'/%3E%3Cpath d='M11 30v30' stroke='%23f0c060'/%3E%3C/g%3E%3C/svg%3E") repeat-y}
-'''
-y=0;out=''
-for i,(h,b,c) in enumerate(S):
-  bg='#07051a';ch='' if i in(0,) else ''
-  out+=f'<section style="height:{h}px">{b}{ch}</section>\n'
-open('avances/caso2/caso.html','w',encoding='utf8').write('<!doctype html><meta charset="utf-8"><style>'+css+'</style>'+out)
-print(sum(q[0] for q in S))
-# portada 808x632 (se captura a 2x)
-im2=lambda n,l,t,w,z=1,x='':f'<img src="{C}{n}.png" style="left:{l}px;top:{t}px;width:{w}px;z-index:{z};{x}">'
-cov='<section style="width:1400px;height:1095px;background:#120a38">'+plate('sky',0,1095,0,0,'','60% 30%')+glow(700,470,620,'#ff4fae',.6)+glow(700,640,520,'#ff9a2a',.6)+glow(220,560,380,'#22d3ee',.35)+im2('hush',110,-60,1180,1,'-webkit-mask:linear-gradient(#000 60%,transparent 96%)')+im2('queen',960,250,400,2,'rotate:-8deg;filter:brightness(1.15)')+im2('ladle',40,330,360,2,'-webkit-mask:linear-gradient(#000 70%,transparent 96%)')+glow(700,640,330,'#ffb347',.5)+im2('dagra',380,130,640,6)+'<div class="smk" style="top:640px;height:455px"></div><img class="logo" src="logo.svg" style="left:170px;top:655px;width:1060px;z-index:8"></section>'
-open('avances/caso2/cover.html','w',encoding='utf8').write('<!doctype html><meta charset="utf-8"><style>'+css+'</style>'+cov)
+sec(1300,pic('../v3/s/belfry-dawn.jpg',0,0,1400,1300,'42% 50%',1,fade(330,0))+im('n/7.png',170,470,1060,5)+tx(0,850,1400,'<p class="c big" style="font-weight:700;font-size:46px">doomtoll-game.vercel.app</p>')+'<div class="blk" style="top:900px;height:600px;background:linear-gradient(transparent,#140503 60%)"></div>'+tx(0,1170,1400,'<p class="c" style="font-size:26px">Key paintings generated with Gemini and directed for this project. Everything you play is built from code.</p>'))
+css+='''*{box-sizing:border-box;margin:0}body{width:1400px;overflow-x:clip;background:linear-gradient(#0e0403,#260a06 12%,#140604 30%,#1c1206 45%,#2a0b06 62%,#120504 80%,#3a1408);color:#ffeec4;font:500 28px/1.28 G;text-shadow:0 2px 0 #0a0504,0 0 20px #0a0504cc}
+section{position:relative;width:1400px}section>img,.tx,.blk,.zoom,.acts,.giant,.abc,.cap,.nm,.post,.box,.ph{position:absolute}h2,h3,.giant,.abc,.nm{font-family:Q;font-weight:800}h2{font-size:128px;line-height:.86;text-wrap:balance;color:#ffe2a0}h2.m{font-size:92px}h3{font-size:50px;line-height:1;color:#ffb648}.c{text-align:center}.tx p{margin-top:14px;text-wrap:pretty}.tx p.big{font-size:36px;margin-top:26px}.bill{font-size:30px;color:#e6cf9c}
+.blk{left:0;right:0;background:linear-gradient(transparent,#0e0403d9 45%,#0e0403 75%,#0e0403 86%,transparent);z-index:3}
+.giant{left:0;width:1400px;text-align:center;font-size:350px;line-height:.86;color:transparent;background:url(key3.jpg) 50% 30%/2300px auto;-webkit-background-clip:text;text-shadow:none;z-index:3;padding-bottom:60px;filter:drop-shadow(0 3px 0 #ffd27a) drop-shadow(0 -2px 0 #ffd27a) drop-shadow(0 16px 0 #4a0f08) drop-shadow(0 30px 30px #000)}.giant span{display:block;white-space:nowrap}.giant span:last-child{font-size:286px;line-height:1.05}
+.zoom{z-index:4;-webkit-mask:linear-gradient(transparent,#000 60px,#000 82%,transparent)}
+.abc{left:80px;font-size:172px;line-height:.98;z-index:4;color:transparent;background:linear-gradient(#fff6ce 0,#ffce5c 38%,#b8701a 49%,#1a0504 50%,#7a150b 57%,#ee6010 82%,#ffd46e) 0 0/100% 168.5px;-webkit-background-clip:text;text-shadow:none;filter:drop-shadow(0 0 1px #ffe7b0) drop-shadow(0 6px 0 #3a0c06)}
+.cap{z-index:5;font-size:31px;font-weight:700}.nm{width:232px;text-align:center;font-size:35px;color:#ffb648;line-height:.95;z-index:5}
+.post{left:60px;top:60px;width:920px;height:1360px;background:#e9dcb8;rotate:-2.2deg;z-index:3;box-shadow:0 40px 80px #000c}.post p{position:absolute;left:0;right:0;bottom:76px;text-align:center;font-size:34px;line-height:1.2;font-weight:700;z-index:4}.post img{z-index:4}.post i{position:absolute;inset:0;z-index:6;background:linear-gradient(90deg,transparent 49.7%,#fff5 50%,#0005 50.3%,transparent 51%),linear-gradient(transparent 33%,#fff4 33.2%,#0005 33.5%,transparent 34%,transparent 66%,#fff4 66.2%,#0005 66.5%,transparent 67%),linear-gradient(115deg,#fff2,transparent 30%,#0003 60%,#fff1)}
+.box{left:900px;top:1010px;width:450px;height:800px;z-index:7;transform:perspective(2200px) rotateX(3deg) rotateY(32deg) rotateZ(4deg);transform-style:preserve-3d}.f{position:absolute;overflow:hidden;background:#0e0403}.fr{inset:0;box-shadow:inset 0 0 0 3px #ffe3a033,inset 40px 0 50px #fff1}.fr p{position:absolute;left:0;right:0;bottom:5%;text-align:center;font-size:27px;font-weight:700;z-index:5}.fr img{z-index:5}.sp{width:130px;height:800px;left:450px;top:0;transform-origin:0 0;transform:rotateY(90deg);background:linear-gradient(90deg,#120504,#4a120a);box-shadow:inset 0 0 40px #000}.box .sp{left:0;transform:rotateY(90deg)}.sp img{position:absolute;width:720px;left:65px;top:400px;transform:translate(-50%,-50%) rotate(90deg)}
+.acts{left:90px;right:90px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px 36px;z-index:5}.acts>div{display:flex;gap:18px}.acts p{font-size:25px;line-height:1.2;margin-top:4px}.acts h3{font-size:44px}.ic{width:82px;height:82px;padding:17px;flex:none;fill:none;stroke:#ffc24a;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;background:#2a0a06;border-radius:50%;box-shadow:0 0 0 3px #b9762a}
+.ph{width:620px;padding:12px;background:#0a0504;border-radius:38px;box-shadow:0 0 0 2px #6b4a26,0 30px 50px #000b;z-index:5}.ph img{width:100%;display:block;border-radius:28px}
+body::after{content:"";position:absolute;inset:0;z-index:99;pointer-events:none;opacity:.20;mix-blend-mode:overlay;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='500'%3E%3Cfilter id='a'%3E%3CfeTurbulence baseFrequency='.8' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='500' height='500' filter='url(%23a)'/%3E%3C/svg%3E")}body{position:relative}'''
+open(D+'caso.html','w',encoding='utf8').write(f'<!doctype html><meta charset=utf8><style>{css}</style><body>'+''.join(S));print(len(S))
+
+from PIL import Image as X
+k=X.open(D+'key1.jpg').convert('RGB');W,H=1616,1264;w=1700;q=k.resize((w,round(w*k.height/k.width)),3);c=X.new('RGB',(W,H),(14,4,3));c.paste(q,(-70,-6));g=X.new('L',(1,H));g.putdata([int(255*max(0,min(1,(y-840)/300))) for y in range(H)]);c.paste((14,4,3),(0,0),g.resize((W,H)));t=X.open(D+'title.png');t=t.resize((1540,round(1540*t.height/t.width)),3);c.paste(t,(38,H-t.height-26),t);c.save(D+'cover.jpg',quality=93)
