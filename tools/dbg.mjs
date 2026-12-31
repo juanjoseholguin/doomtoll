@@ -1,0 +1,1 @@
+import { open, wait } from './cdp.mjs'; const b = await open('http://localhost:5317/?dev&step', { port: 9372, w: 900, h: 420 }); await wait(+process.argv[2] || 12000); console.log(await b.ev('document.readyState+document.documentElement.outerHTML.slice(0,900)+!!window.__g')); console.log(b.logs.join('\n').slice(0, 3000)); await b.close();

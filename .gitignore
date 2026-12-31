@@ -1,0 +1,7 @@
+node_modules
+dist
+.vercel
+avances
+tools/out
+__pycache__
+NOTAS.md
