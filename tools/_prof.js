@@ -1,0 +1,4 @@
+await go('wood');run(3);const gl=g.st.r.getContext(),px=new Uint8Array(4);const fin=()=>{gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)};
+const T=(n,f)=>{fin();const t=performance.now();for(let i=0;i<20;i++)f();const c=performance.now()-t;fin();return n+': cpu '+(c/20).toFixed(1)+' tot '+((performance.now()-t)/20).toFixed(1)};const o=[];const s=g.st;
+o.push(T('tick',()=>g.tick(1/60)));o.push(T('render',()=>s.render(1/60)));const q=s.quad.bind(s);o.push(T('comp',()=>q(s.mC,s.mRT)));o.push(T('blur',()=>q(s.mB,s.b1)));o.push(T('final',()=>q(s.mF,null)));
+o.push(T('actors',()=>{s.r.setRenderTarget(s.cRT);s.r.clear();s.r.render(s.actors,s.cam)}));o.push(T('fx',()=>{s.r.setRenderTarget(s.mRT);s.r.render(s.fx,s.cam)}));s.scale=.4;s.W=0;s.resize(innerWidth,innerHeight);o.push(T('render .4',()=>s.render(1/60)));const e=gl.getExtension('WEBGL_debug_renderer_info');return o.join('\n')+'\n'+gl.getParameter(e.UNMASKED_RENDERER_WEBGL)

@@ -58,3 +58,6 @@ kbd{font:inherit;font-weight:700;color:var(--gold);margin-right:6px}
 .book .aim{position:absolute;left:46%;top:52%;width:0;height:0}.book .aim i{position:absolute;border-radius:50%;translate:-50% -50%;border:4px solid var(--gold);width:96px;height:96px}.book .aim i+i{border-color:#fff;width:var(--r);height:var(--r)}
 .book .note{position:absolute;left:0;right:0;top:12px;text-align:center;padding:0 16px;font-size:18px;text-wrap:balance}.book .go{position:absolute;right:4%;bottom:6%;font-weight:700;font-size:28px;padding:18px 26px;background:#0a0c33cc;border:2px solid var(--gold)}
 @media (prefers-reduced-motion:reduce){.name.on{animation-name:nm2}@keyframes nm2{0%,100%{opacity:0}20%,70%{opacity:1}}.peal.hit{animation:none}}
+.book .tt{position:absolute;left:5%;top:7%;width:min(620px,88%)}.book .tt img{width:100%;display:block}.book .tt p{font-size:clamp(20px,2.4vw,28px)}.book .tt .nt{font-size:18px;max-width:44ch;margin-top:12px}.book .say{bottom:auto;top:12%}.book .sp{transition:opacity .4s}
+@media (orientation:portrait){.book .sp{bottom:20%;height:36%!important}.book .sp.h{left:26%}.book .sp.f{left:74%}.book .tt{top:5%}.book .aim{top:58%}.book .say{top:14%}}
+.book .say.fin{top:auto;bottom:7%;left:5%;translate:none;width:min(560px,60vw);text-align:left;background:#05040fb0;padding:14px 18px}
